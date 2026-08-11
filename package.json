@@ -4,6 +4,6 @@
   "private": true,
   "description": "UzEx Server Time Synchronizer",
   "scripts": {
-    "dev": "node server.js"
+    "build": "echo Static build ready"
   }
 }
