@@ -10,7 +10,8 @@ const path = require('path');
 const timeHandler = require('./api/time.js');
 
 const PORT = process.env.PORT || 3000;
-const ROOT = __dirname;
+// Same static root Vercel serves (outputDirectory in vercel.json).
+const ROOT = path.join(__dirname, 'public');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
