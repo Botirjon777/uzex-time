@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UzEx Server Vaqti - Vaqt Doirasi</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg-color: #0d1117;
+    --card-bg: rgba(22, 27, 34, 0.85);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --text-primary: #f0f6fc;
+    --text-secondary: #8b949e;
+    --text-muted: #57606a;
+    --accent-red: #f85149;
+    --accent-green: #2ea043;
+    --glow-green: #3fb950;
+    --accent-blue: #58a6ff;
+    --needle-color: #f85149;
+    --dial-bg: #161b22;
+    --dial-ring: #30363d;
+    --num-color: #8b949e;
+    --num-active: #ffffff;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-color);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 100vh;
+    padding: 20px 16px;
+  }
+
+  /* Header banner */
+  .header {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    margin-bottom: 12px;
+  }
+
+  .logo-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-badge {
+    background: linear-gradient(135deg, #1f6feb, #238636);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .title-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .server-source {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .server-source a {
+    color: var(--accent-blue);
+    text-decoration: none;
+  }
+
+  .server-source a:hover {
+    text-decoration: underline;
+  }
+
+  /* Audio permission banner */
+  .audio-notice-banner {
+    width: 100%;
+    max-width: 1000px;
+    background: linear-gradient(90deg, rgba(88, 166, 255, 0.15), rgba(46, 160, 67, 0.15));
+    border: 1px solid var(--accent-blue);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #f0f6fc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    animation: bannerGlow 2s infinite alternate;
+  }
+
+  @keyframes bannerGlow {
+    from { box-shadow: 0 0 8px rgba(88, 166, 255, 0.2); }
+    to { box-shadow: 0 0 16px rgba(46, 160, 67, 0.4); }
+  }
+
+  .cors-hint-banner {
+    width: 100%;
+    max-width: 1000px;
+    background: rgba(227, 179, 65, 0.12);
+    border: 1px solid rgba(227, 179, 65, 0.3);
+    border-radius: 10px;
+    padding: 8px 16px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #f2cc60;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .cors-hint-banner code {
+    background: rgba(0,0,0,0.4);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #58a6ff;
+  }
+
+  /* Main Container */
+  .main-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    width: 100%;
+    max-width: 1000px;
+    margin: auto 0;
+  }
+
+  /* Clocks Dashboard Card */
+  .dashboard-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 24px 28px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    min-width: 320px;
+    flex: 1;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .time-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .time-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .time-display {
+    display: flex;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .server-time-display {
+    color: var(--accent-red);
+    transition: color 0.1s ease, text-shadow 0.1s ease;
+  }
+
+  .server-time-display.active-target {
+    color: #4ade80;
+    text-shadow: 0 0 24px rgba(74, 222, 128, 0.9);
+  }
+
+  .local-time-display {
+    color: var(--text-primary);
+  }
+
+  .time-main {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .time-ms {
+    font-size: clamp(16px, 2.5vw, 22px);
+    font-weight: 500;
+    margin-left: 6px;
+    opacity: 0.85;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--card-border);
+    width: 100%;
+  }
+
+  /* Difference & Sync stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 12px;
+  }
+
+  .stat-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+  }
+
+  .stat-value {
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-diff {
+    color: var(--accent-blue);
+  }
+
+  .stat-ping {
+    color: #e3b341;
+  }
+
+  /* Manual offset row */
+  .manual-offset-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed var(--card-border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .manual-offset-box input {
+    width: 72px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: #58a6ff;
+    padding: 2px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Target trigger status bar */
+  .target-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.1s ease;
+  }
+
+  .target-badge.active {
+    background: rgba(46, 160, 67, 0.35);
+    border-color: var(--glow-green);
+    color: #4ade80;
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.6);
+    animation: flashPulse 0.25s infinite alternate;
+  }
+
+  @keyframes flashPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.025); }
+  }
+
+  /* Circle & Dial Section */
+  .circle-container {
+    position: relative;
+    width: min(72vw, 72vh, 420px);
+    height: min(72vw, 72vh, 420px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  svg.dial-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.6));
+  }
+
+  #outerRing {
+    fill: none;
+    stroke: var(--dial-ring);
+    stroke-width: 3;
+    transition: stroke 0.08s ease, filter 0.08s ease;
+  }
+
+  #outerRing.glow {
+    stroke: var(--glow-green);
+    filter: drop-shadow(0 0 16px rgba(63, 185, 80, 0.95));
+  }
+
+  #innerCircle {
+    fill: var(--dial-bg);
+    stroke: rgba(255, 255, 255, 0.04);
+    stroke-width: 1;
+    transition: fill 0.06s ease, filter 0.06s ease;
+  }
+
+  #innerCircle.target-hit {
+    fill: #22c55e !important;
+    filter: drop-shadow(0 0 45px rgba(34, 197, 94, 1)) !important;
+  }
+
+  #needle {
+    stroke: var(--needle-color);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke 0.08s ease;
+  }
+
+  #needle.glow {
+    stroke: #ffffff;
+    filter: drop-shadow(0 0 10px #ffffff);
+  }
+
+  #needleHub {
+    fill: var(--needle-color);
+    stroke: rgba(0,0,0,0.5);
+    stroke-width: 2;
+  }
+
+  .numLabel {
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--num-color);
+    text-anchor: middle;
+    dominant-baseline: central;
+    user-select: none;
+    transition: fill 0.08s ease, font-size 0.08s ease;
+  }
+
+  .numLabel.active {
+    fill: var(--num-active);
+    font-size: 30px;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.7));
+  }
+
+  .tick-mark {
+    stroke: var(--dial-ring);
+    stroke-width: 1.5;
+  }
+
+  /* Control buttons & Options */
+  .controls-bar {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    margin-top: 20px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .btn-primary {
+    background: #238636;
+    color: #ffffff;
+    border-color: rgba(240, 246, 252, 0.1);
+  }
+
+  .btn-primary:hover {
+    background: #2ea043;
+    box-shadow: 0 0 12px rgba(46, 160, 67, 0.4);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    border-color: var(--card-border);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .btn-warning {
+    background: rgba(227, 179, 65, 0.15);
+    color: #f2cc60;
+    border-color: rgba(227, 179, 65, 0.3);
+  }
+
+  .btn-warning:hover {
+    background: rgba(227, 179, 65, 0.25);
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8b949e;
+  }
+
+  .status-dot.ok {
+    background: var(--glow-green);
+    box-shadow: 0 0 8px var(--glow-green);
+  }
+
+  .status-dot.syncing {
+    background: #e3b341;
+    animation: blink 0.8s infinite;
+  }
+
+  .status-dot.error {
+    background: var(--accent-red);
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Range config pill */
+  .range-config {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+
+  .range-config input {
+    width: 58px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    padding: 3px 6px;
+    font-size: 12px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 768px) {
+    .main-stage {
+      flex-direction: column-reverse;
+      gap: 24px;
+    }
+    .status-indicator {
+      margin-left: 0;
+      width: 100%;
+      justify-content: center;
+    }
+    .controls-bar {
+      justify-content: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="header">
+    <div class="logo-title">
+      <span class="logo-badge">UZEX SYNC</span>
+      <div>
+        <div class="title-text">UzEx Server Vaqti Sinxronizatori</div>
+        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank">time.uzex.uz</a></div>
+      </div>
+    </div>
+    <div class="status-indicator">
+      <div id="statusDot" class="status-dot syncing"></div>
+      <span id="statusText">Sinxronlanmoqda...</span>
+    </div>
+  </header>
+
+  <!-- Audio Unlock Banner (Automatically appears if browser blocked audio until click) -->
+  <div class="audio-notice-banner" id="audioNoticeBanner">
+    <span>🔊 <b>Ovozli signal:</b> Brauzerda tovushni faollashtirish uchun bu yerga yoki istalgan joyga bosing!</span>
+    <button class="btn btn-primary" style="padding: 4px 12px; font-size: 12px;">Tovushni yoqish</button>
+  </div>
+
+  <!-- Notice Banner if opened as file:// without server -->
+  <div class="cors-hint-banner" id="corsHint">
+    <span>💡 <b>Haqiqiy UZEX farqini olish uchun:</b> Terminalda <code>node server.js</code> ni ishga tushiring va <a href="http://localhost:3000/vaqt_doirasi.html" style="color:#58a6ff;">http://localhost:3000</a> orqali oching, yoki quyida farqni qo'lda kiriting.</span>
+  </div>
+
+  <!-- Main Center Section -->
+  <main class="main-stage">
+
+    <!-- Digital Dashboard Panel -->
+    <div class="dashboard-card">
+
+      <!-- Server Time Display -->
+      <div class="time-block">
+        <div class="time-label">
+          <span>UZEX Server Vaqti</span>
+          <span style="color: var(--accent-red); font-size: 11px;" id="serverLiveTag">● LIVE</span>
+        </div>
+        <div class="time-display server-time-display" id="serverClockWrap">
+          <div class="time-main" id="serverClock">00:00:00</div>
+          <div class="time-ms" id="serverMs">.000</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Local PC Time Display -->
+      <div class="time-block">
+        <div class="time-label">
+          <span>Kompyuteringiz Vaqti (Lokal)</span>
+          <span style="color: var(--text-secondary); font-size: 11px;">PC</span>
+        </div>
+        <div class="time-display local-time-display">
+          <div class="time-main" id="localClock" style="font-size: 26px;">00:00:00</div>
+          <div class="time-ms" id="localMs" style="font-size: 16px;">.000</div>
+        </div>
+      </div>
+
+      <!-- Stats Grid (Difference & Latency) -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Server Farqi (Offset)</div>
+          <div class="stat-value stat-diff" id="diffTime">+0.000 s</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tarmoq Kechikishi (RTT)</div>
+          <div class="stat-value stat-ping" id="pingValue">-- ms</div>
+        </div>
+      </div>
+
+      <!-- Manual Offset Quick Tuner -->
+      <div class="manual-offset-box">
+        <span>Farqni sozlash (sek):</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="number" id="inputManualOffset" step="0.005" value="0.000" placeholder="+0.040">
+          <button style="background:rgba(255,255,255,0.1); border:none; color:#fff; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:11px;" id="btnApplyOffset">O'rnatish</button>
+        </div>
+      </div>
+
+      <!-- Target Window Badge -->
+      <div class="target-badge" id="targetBadge">
+        <span id="targetBadgeIcon">🎯</span>
+        <span id="targetBadgeText">Signal oynasi: 59.750s (0.8s davomiylik)</span>
+      </div>
+
+      <div style="font-size: 11px; color: var(--text-muted); text-align: center;" id="nextHitText">
+        Keyingi signal: hisoblanmoqda...
+      </div>
+    </div>
+
+    <!-- Circle Dial Section -->
+    <div class="circle-container">
+      <svg class="dial-svg" viewBox="0 0 400 400">
+        <!-- Outer Track Ring -->
+        <circle id="outerRing" cx="200" cy="200" r="192"></circle>
+        
+        <!-- Center Interactive Disc (turns green at 59.750s for 0.8s) -->
+        <circle id="innerCircle" cx="200" cy="200" r="184"></circle>
+        
+        <!-- Tick marks around ring -->
+        <g id="tickMarks"></g>
+        
+        <!-- Numbers 10, 1..9 -->
+        <g id="numbers"></g>
+        
+        <!-- Rotating Needle (sub-second millisecond rotation) -->
+        <line id="needle" x1="200" y1="200" x2="200" y2="52"></line>
+        <circle id="needleHub" cx="200" cy="200" r="9"></circle>
+      </svg>
+    </div>
+
+  </main>
+
+  <!-- Bottom Action Bar & Settings -->
+  <footer class="controls-bar">
+    <button class="btn btn-primary" id="btnSync">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      Qayta Sinxronlash
+    </button>
+
+    <button class="btn btn-secondary" id="btnAudio">
+      <span id="audioIcon">🔊</span>
+      <span id="audioText">Ovoz: Yoqilgan</span>
+    </button>
+
+    <button class="btn btn-warning" id="btnTestEffect">
+      ⚡ Effekt va Ovozni Sinash (0.8s)
+    </button>
+
+    <div class="range-config" title="Boshlanish vaqti va effekt davomiyligi">
+      <span>Boshlanish:</span>
+      <input type="number" id="inputStartMs" value="59.75" min="50.00" max="59.99" step="0.05">
+      <span>sek</span>
+      <span style="margin-left:6px;">Davomiylik:</span>
+      <input type="number" id="inputDurationMs" value="800" min="100" max="3000" step="50">
+      <span>ms</span>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // DOM Elements
+  var serverClockEl = document.getElementById("serverClock");
+  var serverMsEl = document.getElementById("serverMs");
+  var serverClockWrap = document.getElementById("serverClockWrap");
+  var localClockEl = document.getElementById("localClock");
+  var localMsEl = document.getElementById("localMs");
+  var diffTimeEl = document.getElementById("diffTime");
+  var pingValueEl = document.getElementById("pingValue");
+  var statusDot = document.getElementById("statusDot");
+  var statusText = document.getElementById("statusText");
+  var corsHint = document.getElementById("corsHint");
+  var audioNoticeBanner = document.getElementById("audioNoticeBanner");
+  var targetBadge = document.getElementById("targetBadge");
+  var targetBadgeText = document.getElementById("targetBadgeText");
+  var nextHitText = document.getElementById("nextHitText");
+  var inputManualOffset = document.getElementById("inputManualOffset");
+  var btnApplyOffset = document.getElementById("btnApplyOffset");
+  
+  var innerCircle = document.getElementById("innerCircle");
+  var outerRing = document.getElementById("outerRing");
+  var needle = document.getElementById("needle");
+  var numbersGroup = document.getElementById("numbers");
+  var tickMarksGroup = document.getElementById("tickMarks");
+
+  var btnSync = document.getElementById("btnSync");
+  var btnAudio = document.getElementById("btnAudio");
+  var btnTestEffect = document.getElementById("btnTestEffect");
+  var inputStartMs = document.getElementById("inputStartMs");
+  var inputDurationMs = document.getElementById("inputDurationMs");
+  var audioIcon = document.getElementById("audioIcon");
+  var audioText = document.getElementById("audioText");
+
+  // Configuration for target effect
+  var targetStartMinuteMs = (59 * 1000) + 750; // 59750 ms (59.750s)
+  var targetDurationMs = 800; // 800ms (0.8s)
+
+  function updateConfigValues() {
+    var rawStart = parseFloat(inputStartMs.value) || 59.75;
+    var startSec = Math.floor(rawStart);
+    var startMsPart = Math.round((rawStart - startSec) * 1000);
+    targetStartMinuteMs = (startSec * 1000) + startMsPart;
+    targetDurationMs = parseInt(inputDurationMs.value, 10) || 800;
+    
+    var durationSec = (targetDurationMs / 1000).toFixed(2);
+    targetBadgeText.textContent = "Signal oynasi: " + rawStart.toFixed(3) + "s (" + durationSec + "s davomiylik)";
+  }
+
+  inputStartMs.addEventListener("input", updateConfigValues);
+  inputDurationMs.addEventListener("input", updateConfigValues);
+  updateConfigValues();
+
+  // Robust High-Precision Web Audio Engine
+  var audioEnabled = true;
+  var audioCtx = null;
+  var isAudioUnlocked = false;
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().then(function () {
+          isAudioUnlocked = true;
+          audioNoticeBanner.style.display = "none";
+        }).catch(function () {});
+      } else if (audioCtx.state === "running") {
+        isAudioUnlocked = true;
+        audioNoticeBanner.style.display = "none";
+      }
+    }
+  }
+
+  function unlockAudioOnInteraction() {
+    ensureAudioContext();
+  }
+
+  // Global user interaction listeners to unlock sound immediately
+  window.addEventListener("click", unlockAudioOnInteraction, { passive: true });
+  window.addEventListener("keydown", unlockAudioOnInteraction, { passive: true });
+  window.addEventListener("touchstart", unlockAudioOnInteraction, { passive: true });
+  window.addEventListener("mousedown", unlockAudioOnInteraction, { passive: true });
+  audioNoticeBanner.addEventListener("click", function () {
+    unlockAudioOnInteraction();
+    playHitSound(); // Immediate test beep on banner click
+  });
+
+  // Sound generator: Distinct, crisp, loud multi-frequency chime
+  function playHitSound() {
+    if (!audioEnabled) return;
+    ensureAudioContext();
+    if (!audioCtx) return;
+
+    try {
+      var t = audioCtx.currentTime;
+
+      // Primary melodic beep (A5: 880Hz to E6: 1320Hz)
+      var osc1 = audioCtx.createOscillator();
+      var gain1 = audioCtx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(880, t);
+      osc1.frequency.setValueAtTime(1174.66, t + 0.08); // D6 note
+
+      gain1.gain.setValueAtTime(0.4, t);
+      gain1.gain.linearRampToValueAtTime(0.35, t + 0.2);
+      gain1.gain.linearRampToValueAtTime(0.0001, t + 0.75);
+
+      osc1.connect(gain1);
+      gain1.connect(audioCtx.destination);
+      osc1.start(t);
+      osc1.stop(t + 0.8);
+
+      // Secondary crystal harmonic for crisp clarity
+      var osc2 = audioCtx.createOscillator();
+      var gain2 = audioCtx.createGain();
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(1760, t); // A6
+      osc2.frequency.setValueAtTime(2349.32, t + 0.08);
+
+      gain2.gain.setValueAtTime(0.15, t);
+      gain2.gain.linearRampToValueAtTime(0.0001, t + 0.5);
+
+      osc2.connect(gain2);
+      gain2.connect(audioCtx.destination);
+      osc2.start(t);
+      osc2.stop(t + 0.55);
+
+    } catch (e) {
+      console.warn("Audio play error:", e);
+    }
+  }
+
+  btnAudio.addEventListener("click", function () {
+    ensureAudioContext();
+    audioEnabled = !audioEnabled;
+    audioIcon.textContent = audioEnabled ? "🔊" : "🔇";
+    audioText.textContent = audioEnabled ? "Ovoz: Yoqilgan" : "Ovoz: O'chirilgan";
+    if (audioEnabled) {
+      playHitSound(); // Micro test sound
+    }
+  });
+
+  // Numbers on dial: 10 at top, then 1..9 clockwise
+  var NUM_ORDER = [10, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  var LABEL_RADIUS = 145;
+  var CENTER = 200;
+  var labelEls = [];
+
+  for (var t = 0; t < 50; t++) {
+    var tickAngle = (t * (360 / 50)) - 90;
+    var tickRad = (tickAngle * Math.PI) / 180;
+    var isMajor = (t % 5 === 0);
+    var r1 = isMajor ? 172 : 178;
+    var r2 = 184;
+    var x1 = CENTER + r1 * Math.cos(tickRad);
+    var y1 = CENTER + r1 * Math.sin(tickRad);
+    var x2 = CENTER + r2 * Math.cos(tickRad);
+    var y2 = CENTER + r2 * Math.sin(tickRad);
+
+    var tickLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    tickLine.setAttribute("x1", x1);
+    tickLine.setAttribute("y1", y1);
+    tickLine.setAttribute("x2", x2);
+    tickLine.setAttribute("y2", y2);
+    tickLine.setAttribute("class", "tick-mark");
+    if (isMajor) {
+      tickLine.setAttribute("stroke-width", "2.5");
+      tickLine.setAttribute("stroke", "rgba(255,255,255,0.3)");
+    } else {
+      tickLine.setAttribute("stroke-width", "1");
+      tickLine.setAttribute("stroke", "rgba(255,255,255,0.1)");
+    }
+    tickMarksGroup.appendChild(tickLine);
+  }
+
+  NUM_ORDER.forEach(function (num, idx) {
+    var angleDeg = idx * 36 - 90; // -90 => Top starts with 10
+    var rad = (angleDeg * Math.PI) / 180;
+    var x = CENTER + LABEL_RADIUS * Math.cos(rad);
+    var y = CENTER + LABEL_RADIUS * Math.sin(rad);
+
+    var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("x", x);
+    text.setAttribute("y", y);
+    text.setAttribute("class", "numLabel");
+    text.textContent = num;
+    numbersGroup.appendChild(text);
+    labelEls.push({ el: text, angle: angleDeg });
+  });
+
+  // Time Synchronization Logic
+  var serverOffsetMs = 0; // offset = ServerTime - LocalTime
+  var isSyncing = false;
+  var lastPingMs = 0;
+
+  var baseServerTimestamp = Date.now();
+  var basePerfTimestamp = performance.now();
+
+  function pad(n, len) {
+    len = len || 2;
+    n = String(Math.floor(n));
+    while (n.length < len) n = "0" + n;
+    return n;
+  }
+
+  function getCurrentServerDate() {
+    var elapsed = performance.now() - basePerfTimestamp;
+    return new Date(baseServerTimestamp + elapsed);
+  }
+
+  function updateOffsetDisplay(offsetMs, pingMs, sourceName) {
+    serverOffsetMs = offsetMs;
+    baseServerTimestamp = Date.now() + offsetMs;
+    basePerfTimestamp = performance.now();
+
+    var offsetSec = (offsetMs / 1000).toFixed(3);
+    var sign = offsetMs >= 0 ? "+" : "";
+    diffTimeEl.textContent = sign + offsetSec + " s";
+    diffTimeEl.style.color = Math.abs(offsetMs) < 100 ? "#2ea043" : (Math.abs(offsetMs) < 1000 ? "#58a6ff" : "#e3b341");
+    
+    inputManualOffset.value = (offsetMs / 1000).toFixed(3);
+
+    if (pingMs !== undefined) {
+      pingValueEl.textContent = pingMs + " ms";
+    }
+
+    if (sourceName) {
+      statusText.textContent = sourceName;
+    }
+  }
+
+  btnApplyOffset.addEventListener("click", function () {
+    var manualSec = parseFloat(inputManualOffset.value) || 0;
+    var manualMs = manualSec * 1000;
+    updateOffsetDisplay(manualMs, lastPingMs, "Qo'lda sozlangan (" + (manualSec >= 0 ? "+" : "") + manualSec.toFixed(3) + "s)");
+    statusDot.className = "status-dot ok";
+  });
+
+  var SYNC_ENDPOINTS = [
+    { url: "/api/time", type: "json-proxy", name: "UZEX Proxy Server" },
+    { url: "http://localhost:3000/api/time", type: "json-proxy", name: "UZEX Local Server (3000)" },
+    { url: "http://127.0.0.1:3000/api/time", type: "json-proxy", name: "UZEX Local Server (127.0.0.1)" },
+    { url: "https://time.uzex.uz/Home/Index", type: "uzex-direct", name: "time.uzex.uz (To'g'ridan-to'g'ri)" }
+  ];
+
+  async function performPreciseSync() {
+    if (isSyncing) return;
+    isSyncing = true;
+    statusDot.className = "status-dot syncing";
+    statusText.textContent = "Sinxronlanmoqda...";
+
+    var synced = false;
+
+    for (var i = 0; i < SYNC_ENDPOINTS.length; i++) {
+      var ep = SYNC_ENDPOINTS[i];
+      try {
+        var t0 = performance.now();
+        var t0_date = Date.now();
+
+        var resp = await fetch(ep.url + (ep.url.indexOf("?") === -1 ? "?_=" : "&_=") + Date.now(), {
+          cache: "no-store",
+          headers: {
+            "Accept": "application/json, text/plain, */*",
+            "X-Requested-With": "XMLHttpRequest"
+          }
+        });
+
+        if (!resp.ok) continue;
+
+        var t1 = performance.now();
+        var rtt = t1 - t0;
+        var serverTs = 0;
+
+        if (ep.type === "json-proxy") {
+          var json = await resp.json();
+          if (json && json.success && json.serverTimestamp) {
+            serverTs = json.serverTimestamp;
+            rtt = json.rtt || rtt;
+          }
+        } else {
+          var txt = await resp.text();
+          serverTs = parseFloat(txt.trim());
+        }
+
+        if (serverTs && !isNaN(serverTs) && serverTs > 1600000000000) {
+          var estimatedServerTimeAtT1 = serverTs + (rtt / 2);
+          var localTimeAtT1 = t0_date + rtt;
+          var offset = estimatedServerTimeAtT1 - localTimeAtT1;
+
+          lastPingMs = Math.round(rtt);
+          updateOffsetDisplay(offset, lastPingMs, "🟢 UZEX serveriga sinxronlandi (" + ep.name + ")");
+          statusDot.className = "status-dot ok";
+          corsHint.style.display = "none";
+          synced = true;
+          break;
+        }
+      } catch (err) {}
+    }
+
+    if (!synced) {
+      statusDot.className = "status-dot error";
+      statusText.textContent = "⚠️ CORS/Aloqa xatosi (Lokal rejim)";
+      corsHint.style.display = "flex";
+      pingValueEl.textContent = "--";
+    }
+
+    isSyncing = false;
+  }
+
+  btnSync.addEventListener("click", function () {
+    ensureAudioContext();
+    performPreciseSync();
+  });
+
+  setInterval(performPreciseSync, 20000);
+
+  // Test effect and audio button
+  var testEffectActiveUntil = 0;
+  btnTestEffect.addEventListener("click", function () {
+    ensureAudioContext();
+    testEffectActiveUntil = performance.now() + targetDurationMs; // 800ms test burst
+    playHitSound();
+  });
+
+  // High-frequency Render Loop
+  var wasTargetHit = false;
+  var hasPlayedSoundForCurrentHit = false;
+
+  function renderLoop() {
+    var nowLocal = new Date();
+    var nowServer = getCurrentServerDate();
+
+    // Local PC time display
+    var lh = nowLocal.getHours();
+    var lm = nowLocal.getMinutes();
+    var ls = nowLocal.getSeconds();
+    var lms = nowLocal.getMilliseconds();
+    localClockEl.textContent = pad(lh) + ":" + pad(lm) + ":" + pad(ls);
+    localMsEl.textContent = "." + pad(lms, 3);
+
+    // Server time display
+    var sh = nowServer.getHours();
+    var sm = nowServer.getMinutes();
+    var ss = nowServer.getSeconds();
+    var sms = nowServer.getMilliseconds();
+    serverClockEl.textContent = pad(sh) + ":" + pad(sm) + ":" + pad(ss);
+    serverMsEl.textContent = "." + pad(sms, 3);
+
+    // TARGET EFFECT CONDITION (Starts at 59.750s and lasts 800ms)
+    var currentMinuteMs = (ss * 1000) + sms;
+    var isRealTargetHit = false;
+    
+    if (targetStartMinuteMs + targetDurationMs <= 60000) {
+      isRealTargetHit = (currentMinuteMs >= targetStartMinuteMs && currentMinuteMs < targetStartMinuteMs + targetDurationMs);
+    } else {
+      var wrapEndMs = (targetStartMinuteMs + targetDurationMs) % 60000;
+      isRealTargetHit = (currentMinuteMs >= targetStartMinuteMs || currentMinuteMs < wrapEndMs);
+    }
+
+    var isTestHit = (performance.now() < testEffectActiveUntil);
+    var isTargetHit = isRealTargetHit || isTestHit;
+
+    // Trigger visual effect and play sound at the exact start moment
+    if (isTargetHit) {
+      if (!wasTargetHit) {
+        innerCircle.classList.add("target-hit");
+        outerRing.classList.add("glow");
+        needle.classList.add("glow");
+        serverClockWrap.classList.add("active-target");
+        targetBadge.classList.add("active");
+        
+        var durSec = (targetDurationMs / 1000).toFixed(2);
+        targetBadgeText.textContent = "⚡ TARGET FAOL: " + (targetStartMinuteMs / 1000).toFixed(3) + "s (" + durSec + "s)";
+        
+        // Play sound precisely at trigger moment
+        playHitSound();
+      }
+    } else {
+      if (wasTargetHit) {
+        innerCircle.classList.remove("target-hit");
+        outerRing.classList.remove("glow");
+        needle.classList.remove("glow");
+        serverClockWrap.classList.remove("active-target");
+        targetBadge.classList.remove("active");
+        updateConfigValues();
+      }
+    }
+    wasTargetHit = isTargetHit;
+
+    // Needle Rotation (0..1000ms -> 0..360deg)
+    var needleAngle = (sms / 1000) * 360;
+    needle.setAttribute("transform", "rotate(" + needleAngle + " 200 200)");
+
+    // Highlight active dial number
+    var currentTenth = Math.floor(sms / 100);
+    labelEls.forEach(function (item, idx) {
+      if (idx === currentTenth) {
+        item.el.classList.add("active");
+      } else {
+        item.el.classList.remove("active");
+      }
+    });
+
+    // Countdown to next target window
+    var diffMs = targetStartMinuteMs - currentMinuteMs;
+    if (diffMs <= 0) diffMs += 60000;
+    var countdownSec = (diffMs / 1000).toFixed(1);
+    nextHitText.textContent = "Keyingi signalgacha (" + (targetStartMinuteMs/1000).toFixed(3) + "s): " + countdownSec + " sek";
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  performPreciseSync();
+  requestAnimationFrame(renderLoop);
+
+})();
+</script>
+
+</body>
+</html>
