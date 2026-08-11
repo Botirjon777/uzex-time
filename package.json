@@ -1,0 +1,13 @@
+{
+  "name": "uzex-time",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UzEx (time.uzex.uz) server time synchroniser with a 59.750s signal effect",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -213,15 +213,15 @@
   /* Difference & Sync stats */
   .stats-row {
     display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .stat-box {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 10px 8px;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -229,13 +229,13 @@
   }
 
   .stat-label {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-secondary);
     margin-bottom: 2px;
   }
 
   .stat-value {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -246,6 +246,10 @@
 
   .stat-ping {
     color: #e3b341;
+  }
+
+  .stat-acc {
+    color: var(--glow-green);
   }
 
   /* Manual offset row */
@@ -301,6 +305,13 @@
   @keyframes flashPulse {
     from { transform: scale(1); }
     to { transform: scale(1.025); }
+  }
+
+  .foot-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.6;
   }
 
   /* Circle & Dial Section */
@@ -459,6 +470,7 @@
     height: 8px;
     border-radius: 50%;
     background: #8b949e;
+    flex: none;
   }
 
   .status-dot.ok {
@@ -529,7 +541,7 @@
       <span class="logo-badge">UZEX SYNC</span>
       <div>
         <div class="title-text">UzEx Server Vaqti Sinxronizatori</div>
-        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank">time.uzex.uz</a></div>
+        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank" rel="noopener">time.uzex.uz</a> · har 2 soniyada avto-sinxron</div>
       </div>
     </div>
     <div class="status-indicator">
@@ -553,7 +565,7 @@
       <!-- Server Time Display -->
       <div class="time-block">
         <div class="time-label">
-          <span>UZEX Server Vaqti</span>
+          <span>UZEX Server Vaqti (Toshkent)</span>
           <span style="color: var(--accent-red); font-size: 11px;" id="serverLiveTag">● LIVE</span>
         </div>
         <div class="time-display server-time-display" id="serverClockWrap">
@@ -576,21 +588,25 @@
         </div>
       </div>
 
-      <!-- Stats Grid (Difference & Latency) -->
+      <!-- Stats Grid (Difference / Latency / Accuracy) -->
       <div class="stats-row">
         <div class="stat-box">
-          <div class="stat-label">Server Farqi (Offset)</div>
+          <div class="stat-label">Server Farqi</div>
           <div class="stat-value stat-diff" id="diffTime">+0.000 s</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Tarmoq Kechikishi (RTT)</div>
+          <div class="stat-label">Kechikish (RTT)</div>
           <div class="stat-value stat-ping" id="pingValue">-- ms</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Aniqlik</div>
+          <div class="stat-value stat-acc" id="accValue">± -- ms</div>
         </div>
       </div>
 
       <!-- Manual Offset Quick Tuner -->
       <div class="manual-offset-box">
-        <span>Farqni sozlash (sek):</span>
+        <span>Qo'shimcha siljish (sek):</span>
         <div style="display:flex; align-items:center; gap:6px;">
           <input type="number" id="inputManualOffset" step="0.005" value="0.000" placeholder="+0.040">
           <button style="background:rgba(255,255,255,0.1); border:none; color:#fff; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:11px;" id="btnApplyOffset">O'rnatish</button>
@@ -603,9 +619,8 @@
         <span id="targetBadgeText">Signal oynasi: 59.750s (0.8s davomiylik)</span>
       </div>
 
-      <div style="font-size: 11px; color: var(--text-muted); text-align: center;" id="nextHitText">
-        Keyingi signal: hisoblanmoqda...
-      </div>
+      <div class="foot-note" id="nextHitText">Keyingi signal: hisoblanmoqda...</div>
+      <div class="foot-note" id="lastHitText" style="color: var(--text-secondary);">Oxirgi signal: hali yo'q</div>
     </div>
 
     <!-- Circle Dial Section -->
@@ -613,16 +628,16 @@
       <svg class="dial-svg" viewBox="0 0 400 400">
         <!-- Outer Track Ring -->
         <circle id="outerRing" cx="200" cy="200" r="192"></circle>
-        
+
         <!-- Center Interactive Disc (turns green at 59.750s for 0.8s) -->
         <circle id="innerCircle" cx="200" cy="200" r="184"></circle>
-        
+
         <!-- Tick marks around ring -->
         <g id="tickMarks"></g>
-        
+
         <!-- Numbers 10, 1..9 -->
         <g id="numbers"></g>
-        
+
         <!-- Rotating Needle (sub-second millisecond rotation) -->
         <line id="needle" x1="200" y1="200" x2="200" y2="52"></line>
         <circle id="needleHub" cx="200" cy="200" r="9"></circle>
@@ -649,7 +664,7 @@
 
     <div class="range-config" title="Boshlanish vaqti va effekt davomiyligi">
       <span>Boshlanish:</span>
-      <input type="number" id="inputStartMs" value="59.75" min="50.00" max="59.99" step="0.05">
+      <input type="number" id="inputStartMs" value="59.75" min="0" max="59.999" step="0.05">
       <span>sek</span>
       <span style="margin-left:6px;">Davomiylik:</span>
       <input type="number" id="inputDurationMs" value="800" min="100" max="3000" step="50">
@@ -661,135 +676,442 @@
 (function () {
   "use strict";
 
-  // DOM Elements
-  var serverClockEl = document.getElementById("serverClock");
-  var serverMsEl = document.getElementById("serverMs");
+  /* ------------------------------------------------------------------ *
+   * DOM
+   * ------------------------------------------------------------------ */
+  var serverClockEl   = document.getElementById("serverClock");
+  var serverMsEl      = document.getElementById("serverMs");
   var serverClockWrap = document.getElementById("serverClockWrap");
-  var localClockEl = document.getElementById("localClock");
-  var localMsEl = document.getElementById("localMs");
-  var diffTimeEl = document.getElementById("diffTime");
-  var pingValueEl = document.getElementById("pingValue");
-  var statusDot = document.getElementById("statusDot");
-  var statusText = document.getElementById("statusText");
+  var localClockEl    = document.getElementById("localClock");
+  var localMsEl       = document.getElementById("localMs");
+  var diffTimeEl      = document.getElementById("diffTime");
+  var pingValueEl     = document.getElementById("pingValue");
+  var accValueEl      = document.getElementById("accValue");
+  var statusDot       = document.getElementById("statusDot");
+  var statusText      = document.getElementById("statusText");
   var audioNoticeBanner = document.getElementById("audioNoticeBanner");
-  var targetBadge = document.getElementById("targetBadge");
+  var targetBadge     = document.getElementById("targetBadge");
   var targetBadgeText = document.getElementById("targetBadgeText");
-  var nextHitText = document.getElementById("nextHitText");
+  var nextHitText     = document.getElementById("nextHitText");
+  var lastHitText     = document.getElementById("lastHitText");
   var inputManualOffset = document.getElementById("inputManualOffset");
-  var btnApplyOffset = document.getElementById("btnApplyOffset");
-  
-  var innerCircle = document.getElementById("innerCircle");
-  var outerRing = document.getElementById("outerRing");
-  var needle = document.getElementById("needle");
-  var numbersGroup = document.getElementById("numbers");
-  var tickMarksGroup = document.getElementById("tickMarks");
+  var btnApplyOffset  = document.getElementById("btnApplyOffset");
 
-  var btnSync = document.getElementById("btnSync");
-  var btnAudio = document.getElementById("btnAudio");
-  var btnTestEffect = document.getElementById("btnTestEffect");
-  var inputStartMs = document.getElementById("inputStartMs");
+  var innerCircle     = document.getElementById("innerCircle");
+  var outerRing       = document.getElementById("outerRing");
+  var needle          = document.getElementById("needle");
+  var numbersGroup    = document.getElementById("numbers");
+  var tickMarksGroup  = document.getElementById("tickMarks");
+
+  var btnSync         = document.getElementById("btnSync");
+  var btnAudio        = document.getElementById("btnAudio");
+  var btnTestEffect   = document.getElementById("btnTestEffect");
+  var inputStartMs    = document.getElementById("inputStartMs");
   var inputDurationMs = document.getElementById("inputDurationMs");
-  var audioIcon = document.getElementById("audioIcon");
-  var audioText = document.getElementById("audioText");
+  var audioIcon       = document.getElementById("audioIcon");
+  var audioText       = document.getElementById("audioText");
 
-  // Configuration for target effect
-  var targetStartMinuteMs = (59 * 1000) + 750; // 59750 ms (59.750s)
-  var targetDurationMs = 800; // 800ms (0.8s)
+  /* ------------------------------------------------------------------ *
+   * Tuning constants
+   * ------------------------------------------------------------------ */
+  var SYNC_INTERVAL_MS = 2000;   // auto-sync cadence requested: every 2s
+  var BURST_COUNT      = 6;      // samples taken back-to-back on first lock
+  var BURST_GAP_MS     = 140;
+  var REQ_TIMEOUT_MS   = 1800;   // must stay below the sync cadence x2
+  var SAMPLE_TTL_MS    = 30000;  // sliding window the clock is fitted over
+  var MAX_SAMPLES      = 14;
+  var SNAP_MS          = 400;    // above this we step instead of slewing
+  var SLEW_RATE        = 0.20;   // max 20% clock-rate correction (monotonic)
+  var LOOKAHEAD_MS     = 3000;   // how early the beep is handed to Web Audio
+  var REARM_TOL_MS     = 4;      // re-schedule if the estimate moves this much
+  var FREEZE_MS        = 150;    // never touch a beep this close to firing
+
+  /* ------------------------------------------------------------------ *
+   * Target window configuration
+   * ------------------------------------------------------------------ */
+  var targetStartMinuteMs = 59750; // 59.750s inside every minute
+  var targetDurationMs    = 800;
 
   function updateConfigValues() {
-    var rawStart = parseFloat(inputStartMs.value) || 59.75;
-    var startSec = Math.floor(rawStart);
-    var startMsPart = Math.round((rawStart - startSec) * 1000);
-    targetStartMinuteMs = (startSec * 1000) + startMsPart;
-    targetDurationMs = parseInt(inputDurationMs.value, 10) || 800;
-    
-    var durationSec = (targetDurationMs / 1000).toFixed(2);
-    targetBadgeText.textContent = "Signal oynasi: " + rawStart.toFixed(3) + "s (" + durationSec + "s davomiylik)";
+    var rawStart = parseFloat(inputStartMs.value);
+    if (!isFinite(rawStart) || rawStart < 0 || rawStart >= 60) rawStart = 59.75;
+    targetStartMinuteMs = Math.round(rawStart * 1000);
+
+    var dur = parseInt(inputDurationMs.value, 10);
+    targetDurationMs = (isFinite(dur) && dur >= 50) ? dur : 800;
+
+    setIdleBadgeText();
+    disarm(); // the next fire moment moved - throw away any armed beep
   }
 
+  function setIdleBadgeText() {
+    targetBadgeText.textContent = "Signal oynasi: " +
+      (targetStartMinuteMs / 1000).toFixed(3) + "s (" +
+      (targetDurationMs / 1000).toFixed(2) + "s davomiylik)";
+  }
+
+  inputStartMs.addEventListener("change", updateConfigValues);
+  inputDurationMs.addEventListener("change", updateConfigValues);
   inputStartMs.addEventListener("input", updateConfigValues);
   inputDurationMs.addEventListener("input", updateConfigValues);
-  updateConfigValues();
 
-  // Robust High-Precision Web Audio Engine
+  /* ------------------------------------------------------------------ *
+   * Monotonic server clock
+   *
+   * serverTime(perf) = base + (perf - basePerf)
+   *
+   * `basePerf` is fixed forever, so every measurement can be reduced to an
+   * estimate of the single constant `base` and the estimates stay directly
+   * comparable. Corrections are slewed into `base` at a bounded rate so the
+   * displayed clock never jumps backwards over the trigger point.
+   * ------------------------------------------------------------------ */
+  var clock = {
+    basePerf: performance.now(),
+    base: Date.now(),
+    pending: 0        // correction still to be slewed in
+  };
+  var lastSlewPerf = clock.basePerf;
+  var locked = false;
+
+  function serverNowAt(perf) { return clock.base + (perf - clock.basePerf); }
+  function serverNow()       { return serverNowAt(performance.now()); }
+
+  function slew(perf) {
+    var dt = perf - lastSlewPerf;
+    lastSlewPerf = perf;
+    if (!clock.pending || dt <= 0) return;
+    var maxStep = dt * SLEW_RATE;
+    var step = Math.max(-maxStep, Math.min(maxStep, clock.pending));
+    clock.base += step;
+    clock.pending -= step;
+    if (Math.abs(clock.pending) < 0.01) clock.pending = 0;
+  }
+
+  function applyBaseTarget(baseTarget) {
+    var delta = baseTarget - clock.base;
+    if (!locked || Math.abs(delta) > SNAP_MS) {
+      clock.base = baseTarget;   // first lock, or the clock is hopelessly off
+      clock.pending = 0;
+      locked = true;
+    } else {
+      clock.pending = delta;     // small error -> slew it in smoothly
+    }
+  }
+
+  /* Where the clock's base will actually sit `leadMs` from now, given that
+     the pending correction is slewed in at a bounded rate. */
+  function projectedBase(leadMs) {
+    var maxApply = Math.max(0, leadMs) * SLEW_RATE;
+    return clock.base + Math.max(-maxApply, Math.min(maxApply, clock.pending));
+  }
+
+  /* performance.now() value at which the clock will read `serverMs`. */
+  function perfForServerMs(serverMs, perfNow) {
+    var lead = serverMs - serverNowAt(perfNow);
+    for (var i = 0; i < 2; i++) {                     // converge on the slew
+      lead = serverMs - (projectedBase(lead) + (perfNow - clock.basePerf));
+    }
+    return perfNow + lead;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sample buffer (NTP-style: keep the low-uncertainty samples, take median)
+   * ------------------------------------------------------------------ */
+  var samples = [];
+  var bestUncert = null;
+  var lastRtt = null;
+
+  function addSample(baseEq, uncert, perf) {
+    samples.push({ baseEq: baseEq, uncert: uncert, perf: perf });
+    var cutoff = perf - SAMPLE_TTL_MS;
+    samples = samples.filter(function (s) { return s.perf >= cutoff; });
+    if (samples.length > MAX_SAMPLES) samples = samples.slice(-MAX_SAMPLES);
+
+    var best = Infinity;
+    samples.forEach(function (s) { if (s.uncert < best) best = s.uncert; });
+
+    // Drop samples that took far longer than the best one - those are the ones
+    // whose "the network is symmetric" assumption is least trustworthy. The
+    // gate stays generous on purpose: round-trip jitter is roughly zero-mean,
+    // so averaging several samples beats trusting the single fastest one.
+    var good = samples.filter(function (s) { return s.uncert <= best * 2 + 15; });
+
+    // Median first, purely to locate the outliers...
+    var vals = good.map(function (s) { return s.baseEq; }).sort(function (a, b) { return a - b; });
+    var mid = vals.length >> 1;
+    var median = (vals.length % 2) ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+
+    // ...then an inverse-uncertainty weighted mean of what survives, which
+    // averages the jitter down instead of discarding it.
+    var band = Math.max(20, best);
+    var wsum = 0, acc = 0;
+    good.forEach(function (s) {
+      if (Math.abs(s.baseEq - median) > band) return;
+      var w = 1 / (s.uncert + 5);
+      wsum += w;
+      acc += w * s.baseEq;
+    });
+    var estimate = wsum > 0 ? acc / wsum : median;
+
+    bestUncert = best;
+    applyBaseTarget(estimate + manualOffsetMs);
+  }
+
+  var manualOffsetMs = 0;
+
+  /* ------------------------------------------------------------------ *
+   * Sync transport
+   * ------------------------------------------------------------------ */
+  var isFileProtocol = (location.protocol === "file:");
+
+  var ENDPOINTS = [
+    { url: "/api/time",                        type: "proxy",  name: "UZEX Proxy" },
+    { url: "http://localhost:3000/api/time",   type: "proxy",  name: "Lokal server (3000)" },
+    { url: "http://127.0.0.1:3000/api/time",   type: "proxy",  name: "Lokal server (127.0.0.1)" },
+    { url: "https://time.uzex.uz/Home/Index",  type: "direct", name: "time.uzex.uz (to'g'ridan)" }
+  ];
+  if (isFileProtocol) ENDPOINTS = ENDPOINTS.slice(1); // "/api/time" is meaningless on file://
+
+  var activeEndpoint = null;
+  var inFlight = false;
+  var failStreak = 0;
+  var seq = 0;
+
+  async function requestSample(ep) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, REQ_TIMEOUT_MS) : null;
+
+    var t0 = performance.now();
+    try {
+      var sep = ep.url.indexOf("?") === -1 ? "?_=" : "&_=";
+      var resp = await fetch(ep.url + sep + Date.now() + "-" + (seq++), {
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined,
+        headers: { "Accept": "application/json, text/plain, */*", "X-Requested-With": "XMLHttpRequest" }
+      });
+      var t1 = performance.now();
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+
+      var serverTs, innerRtt = 0, postFetchMs = 0, handlerMs = 0;
+
+      if (ep.type === "proxy") {
+        var j = await resp.json();
+        if (!j || !j.success) throw new Error((j && j.error) || "bad payload");
+        serverTs    = j.serverTimestamp;
+        innerRtt    = j.innerRtt    || 0;
+        postFetchMs = j.postFetchMs || 0;
+        handlerMs   = j.handlerMs   || innerRtt;
+      } else {
+        serverTs = parseFloat((await resp.text()).trim());
+      }
+
+      if (!isFinite(serverTs) || serverTs < 1.6e12 || serverTs > 4e12) {
+        throw new Error("invalid timestamp");
+      }
+
+      var clientRtt = t1 - t0;
+      // Time actually spent on the wire, with the proxy's own work removed.
+      var netRtt = Math.max(0, clientRtt - handlerMs);
+      // UzEx time at the instant this response landed in the browser.
+      var serverAtT1 = serverTs + innerRtt / 2 + postFetchMs + netRtt / 2;
+      // Worst-case error from the two "assume symmetric" halves.
+      var uncert = netRtt / 2 + innerRtt / 2;
+
+      return {
+        baseEq: serverAtT1 - (t1 - clock.basePerf),
+        uncert: uncert,
+        rtt: clientRtt,
+        perf: t1
+      };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function syncOnce(quiet) {
+    if (inFlight) return false;
+    inFlight = true;
+
+    var order = activeEndpoint
+      ? [activeEndpoint].concat(ENDPOINTS.filter(function (e) { return e !== activeEndpoint; }))
+      : ENDPOINTS.slice();
+
+    // While an endpoint is working, don't waste 2-second cycles probing others.
+    if (activeEndpoint && failStreak < 3) order = [activeEndpoint];
+
+    try {
+      for (var i = 0; i < order.length; i++) {
+        try {
+          var s = await requestSample(order[i]);
+          activeEndpoint = order[i];
+          failStreak = 0;
+          lastRtt = s.rtt;
+          addSample(s.baseEq, s.uncert, s.perf);
+          statusDot.className = "status-dot ok";
+          statusText.textContent = "🟢 " + order[i].name;
+          return true;
+        } catch (err) {
+          if (order[i] === activeEndpoint) failStreak++;
+        }
+      }
+
+      // Nothing answered.
+      failStreak++;
+      activeEndpoint = null;
+      if (!quiet) {
+        statusDot.className = locked ? "status-dot syncing" : "status-dot error";
+        statusText.textContent = locked ? "⏳ Sinxron uzildi (oxirgi qulf saqlanmoqda)" : "⚠️ Sinxronlanmadi (lokal vaqt)";
+      }
+      return false;
+    } finally {
+      inFlight = false;
+    }
+  }
+
+  async function syncBurst() {
+    statusDot.className = "status-dot syncing";
+    statusText.textContent = "Sinxronlanmoqda...";
+    for (var i = 0; i < BURST_COUNT; i++) {
+      await syncOnce(true);
+      if (i < BURST_COUNT - 1) await sleep(BURST_GAP_MS);
+    }
+    if (!locked) {
+      statusDot.className = "status-dot error";
+      statusText.textContent = "⚠️ Sinxronlanmadi (lokal vaqt)";
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise(function (r) { setTimeout(r, ms); });
+  }
+
+  setInterval(function () { syncOnce(false); }, SYNC_INTERVAL_MS);
+
+  document.addEventListener("visibilitychange", function () {
+    // A backgrounded tab may have been frozen; re-lock hard on return.
+    if (!document.hidden) syncBurst();
+  });
+  window.addEventListener("online", function () { syncBurst(); });
+
+  btnSync.addEventListener("click", function () {
+    ensureAudioContext();
+    // Forget the sample history and re-measure, but keep the existing lock:
+    // dropping it would disable the signal until the burst finishes.
+    samples = [];
+    syncBurst();
+  });
+
+  btnApplyOffset.addEventListener("click", function () {
+    var v = parseFloat(inputManualOffset.value);
+    var next = isFinite(v) ? v * 1000 : 0;
+    clock.pending += (next - manualOffsetMs);   // shift, don't discard the lock
+    manualOffsetMs = next;
+    disarm();
+  });
+
+  /* ------------------------------------------------------------------ *
+   * Web Audio - beeps are scheduled ahead on the audio clock, so they fire
+   * sample-accurately even when requestAnimationFrame is throttled.
+   * ------------------------------------------------------------------ */
   var audioEnabled = true;
   var audioCtx = null;
-  var isAudioUnlocked = false;
 
   function ensureAudioContext() {
     if (!audioCtx) {
-      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        audioCtx = new AudioContextClass();
-      }
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      try { audioCtx = new Ctor({ latencyHint: "interactive" }); } catch (e) { return; }
     }
-    if (audioCtx) {
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().then(function () {
-          isAudioUnlocked = true;
-          audioNoticeBanner.style.display = "none";
-        }).catch(function () {});
-      } else if (audioCtx.state === "running") {
-        isAudioUnlocked = true;
-        audioNoticeBanner.style.display = "none";
-      }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().then(markAudioReady).catch(function () {});
+    } else if (audioCtx.state === "running") {
+      markAudioReady();
     }
   }
 
-  function unlockAudioOnInteraction() {
-    ensureAudioContext();
+  function markAudioReady() {
+    audioNoticeBanner.style.display = "none";
   }
 
-  window.addEventListener("click", unlockAudioOnInteraction, { passive: true });
-  window.addEventListener("keydown", unlockAudioOnInteraction, { passive: true });
-  window.addEventListener("touchstart", unlockAudioOnInteraction, { passive: true });
-  window.addEventListener("mousedown", unlockAudioOnInteraction, { passive: true });
-  audioNoticeBanner.addEventListener("click", function () {
-    unlockAudioOnInteraction();
-    playHitSound();
+  function audioReady() {
+    return !!audioCtx && audioCtx.state === "running";
+  }
+
+  ["click", "keydown", "touchstart", "mousedown"].forEach(function (evt) {
+    window.addEventListener(evt, ensureAudioContext, { passive: true });
   });
 
-  // Sound generator
-  function playHitSound() {
-    if (!audioEnabled) return;
+  // Try immediately too: where autoplay is already permitted the context comes
+  // up "running" and the very first signal can be pre-scheduled without a
+  // click. Where it is not, it simply sits suspended until the user interacts.
+  ensureAudioContext();
+  audioNoticeBanner.addEventListener("click", function () {
     ensureAudioContext();
-    if (!audioCtx) return;
+    if (audioReady()) buildBeep(audioCtx.currentTime + 0.02);
+  });
 
+  /* Convert a performance.now() instant into the AudioContext time that will
+     be *heard* at that instant (output latency included). */
+  function contextTimeForPerf(perfMs) {
+    var ts = null;
+    try { ts = audioCtx.getOutputTimestamp ? audioCtx.getOutputTimestamp() : null; } catch (e) {}
+    if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+      return ts.contextTime + (perfMs - ts.performanceTime) / 1000;
+    }
+    var latency = audioCtx.outputLatency || audioCtx.baseLatency || 0;
+    return audioCtx.currentTime + (perfMs - performance.now()) / 1000 - latency;
+  }
+
+  /* Two-tone chirp starting exactly at AudioContext time `t`. */
+  function buildBeep(t) {
+    if (!audioReady() || !audioEnabled) return null;
+    if (!(t > audioCtx.currentTime)) t = audioCtx.currentTime + 0.005; // never schedule in the past
     try {
-      var t = audioCtx.currentTime;
+      var nodes = [];
 
       var osc1 = audioCtx.createOscillator();
       var gain1 = audioCtx.createGain();
       osc1.type = "sine";
       osc1.frequency.setValueAtTime(880, t);
       osc1.frequency.setValueAtTime(1174.66, t + 0.08);
-
       gain1.gain.setValueAtTime(0.4, t);
       gain1.gain.linearRampToValueAtTime(0.35, t + 0.2);
       gain1.gain.linearRampToValueAtTime(0.0001, t + 0.75);
-
       osc1.connect(gain1);
       gain1.connect(audioCtx.destination);
       osc1.start(t);
       osc1.stop(t + 0.8);
+      nodes.push({ osc: osc1, gain: gain1 });
 
       var osc2 = audioCtx.createOscillator();
       var gain2 = audioCtx.createGain();
       osc2.type = "triangle";
       osc2.frequency.setValueAtTime(1760, t);
       osc2.frequency.setValueAtTime(2349.32, t + 0.08);
-
       gain2.gain.setValueAtTime(0.15, t);
       gain2.gain.linearRampToValueAtTime(0.0001, t + 0.5);
-
       osc2.connect(gain2);
       gain2.connect(audioCtx.destination);
       osc2.start(t);
       osc2.stop(t + 0.55);
+      nodes.push({ osc: osc2, gain: gain2 });
 
+      return nodes;
     } catch (e) {
-      console.warn("Audio play error:", e);
+      console.warn("Audio schedule error:", e);
+      return null;
     }
+  }
+
+  function killBeep(nodes) {
+    if (!nodes) return;
+    var now = audioCtx ? audioCtx.currentTime : 0;
+    nodes.forEach(function (n) {
+      try { n.gain.gain.cancelScheduledValues(0); } catch (e) {}
+      try { n.gain.gain.setValueAtTime(0, now); } catch (e) {}
+      try { n.osc.stop(now); } catch (e) {}
+      try { n.osc.disconnect(); n.gain.disconnect(); } catch (e) {}
+    });
   }
 
   btnAudio.addEventListener("click", function () {
@@ -797,12 +1119,114 @@
     audioEnabled = !audioEnabled;
     audioIcon.textContent = audioEnabled ? "🔊" : "🔇";
     audioText.textContent = audioEnabled ? "Ovoz: Yoqilgan" : "Ovoz: O'chirilgan";
-    if (audioEnabled) {
-      playHitSound();
-    }
+    if (!audioEnabled) disarm();
+    else if (audioReady()) buildBeep(audioCtx.currentTime + 0.02);
   });
 
-  // Numbers on dial: 10 at top, then 1..9 clockwise
+  /* ------------------------------------------------------------------ *
+   * Trigger scheduling
+   * ------------------------------------------------------------------ */
+  var armed = null;             // { targetServerMs, firePerf, nodes }
+  var soundScheduledFor = null; // window whose beep is already on the audio clock
+  var firedWindow = null;       // window already announced by the render loop
+  var lastHitErrorMs = null;
+
+  function nextTargetServerMs(fromServerMs) {
+    var minuteStart = Math.floor(fromServerMs / 60000) * 60000;
+    var t = minuteStart + targetStartMinuteMs;
+    if (t <= fromServerMs) t += 60000;
+    return t;
+  }
+
+  function arm(target, firePerf) {
+    armed = { targetServerMs: target, firePerf: firePerf, nodes: null };
+    if (audioEnabled && audioReady()) {
+      armed.nodes = buildBeep(contextTimeForPerf(firePerf));
+      if (armed.nodes) soundScheduledFor = target;
+    }
+  }
+
+  /* Drops the armed beep. A beep still comfortably in the future is silenced -
+     it belongs to a moment we no longer believe in. One already firing (or
+     about to) is left alone: cancelling it would turn a correct signal into a
+     missed one, and it is too late to matter. */
+  function disarm() {
+    if (!armed) return;
+    if (performance.now() < armed.firePerf - FREEZE_MS) {
+      killBeep(armed.nodes);
+      if (soundScheduledFor === armed.targetServerMs) soundScheduledFor = null;
+    }
+    armed = null;
+  }
+
+  function updateSchedule(perfNow) {
+    // Until we have actually heard from UzEx the clock is just this PC's clock,
+    // which may be seconds out. Scheduling a signal off it would fire the alert
+    // at the wrong moment - and a queued beep survives the correction.
+    if (!locked) { disarm(); return; }
+
+    var target = nextTargetServerMs(serverNowAt(perfNow));
+    var firePerf = perfForServerMs(target, perfNow);
+
+    // Either the armed window has arrived (leave its sound alone) or the clock
+    // moved and that window no longer exists (disarm silences it).
+    if (armed && armed.targetServerMs !== target) disarm();
+
+    if (firePerf - perfNow > LOOKAHEAD_MS) return;
+
+    if (!armed) { arm(target, firePerf); return; }
+
+    // Re-aim if a fresh sync moved the estimate, but never within FREEZE_MS.
+    if (armed.firePerf - perfNow > FREEZE_MS && Math.abs(firePerf - armed.firePerf) > REARM_TOL_MS) {
+      killBeep(armed.nodes);
+      if (soundScheduledFor === armed.targetServerMs) soundScheduledFor = null;
+      arm(target, firePerf);
+    } else if (!armed.nodes && armed.firePerf - perfNow > FREEZE_MS) {
+      // Audio got unlocked after we armed - attach the sound now.
+      if (audioEnabled && audioReady()) {
+        armed.nodes = buildBeep(contextTimeForPerf(armed.firePerf));
+        if (armed.nodes) soundScheduledFor = armed.targetServerMs;
+      }
+    }
+  }
+
+  /* setInterval keeps the scheduler alive when rAF is throttled (hidden tab):
+     timers are clamped to ~1s there, which still beats the 3s lookahead. */
+  setInterval(function () {
+    var p = performance.now();
+    slew(p);
+    updateSchedule(p);
+  }, 250);
+
+  /* ------------------------------------------------------------------ *
+   * Tashkent (UTC+5) wall clock, independent of the viewer's timezone
+   * ------------------------------------------------------------------ */
+  var tzOffsetMs = 5 * 3600 * 1000;
+  var tzFmt = null;
+  try {
+    tzFmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tashkent", hour12: false,
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+  } catch (e) {}
+
+  function refreshTzOffset(ms) {
+    if (!tzFmt) return;
+    try {
+      var p = {};
+      tzFmt.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day,
+                           p.hour === "24" ? 0 : +p.hour, +p.minute, +p.second);
+      tzOffsetMs = asUTC - Math.floor(ms / 1000) * 1000;
+    } catch (e) {}
+  }
+  refreshTzOffset(Date.now());
+  setInterval(function () { refreshTzOffset(serverNow()); }, 60000);
+
+  /* ------------------------------------------------------------------ *
+   * Dial construction
+   * ------------------------------------------------------------------ */
   var NUM_ORDER = [10, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   var LABEL_RADIUS = 145;
   var CENTER = 200;
@@ -814,261 +1238,161 @@
     var isMajor = (t % 5 === 0);
     var r1 = isMajor ? 172 : 178;
     var r2 = 184;
-    var x1 = CENTER + r1 * Math.cos(tickRad);
-    var y1 = CENTER + r1 * Math.sin(tickRad);
-    var x2 = CENTER + r2 * Math.cos(tickRad);
-    var y2 = CENTER + r2 * Math.sin(tickRad);
 
     var tickLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    tickLine.setAttribute("x1", x1);
-    tickLine.setAttribute("y1", y1);
-    tickLine.setAttribute("x2", x2);
-    tickLine.setAttribute("y2", y2);
+    tickLine.setAttribute("x1", CENTER + r1 * Math.cos(tickRad));
+    tickLine.setAttribute("y1", CENTER + r1 * Math.sin(tickRad));
+    tickLine.setAttribute("x2", CENTER + r2 * Math.cos(tickRad));
+    tickLine.setAttribute("y2", CENTER + r2 * Math.sin(tickRad));
     tickLine.setAttribute("class", "tick-mark");
-    if (isMajor) {
-      tickLine.setAttribute("stroke-width", "2.5");
-      tickLine.setAttribute("stroke", "rgba(255,255,255,0.3)");
-    } else {
-      tickLine.setAttribute("stroke-width", "1");
-      tickLine.setAttribute("stroke", "rgba(255,255,255,0.1)");
-    }
+    tickLine.setAttribute("stroke-width", isMajor ? "2.5" : "1");
+    tickLine.setAttribute("stroke", isMajor ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)");
     tickMarksGroup.appendChild(tickLine);
   }
 
   NUM_ORDER.forEach(function (num, idx) {
     var angleDeg = idx * 36 - 90;
     var rad = (angleDeg * Math.PI) / 180;
-    var x = CENTER + LABEL_RADIUS * Math.cos(rad);
-    var y = CENTER + LABEL_RADIUS * Math.sin(rad);
-
     var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    text.setAttribute("x", x);
-    text.setAttribute("y", y);
+    text.setAttribute("x", CENTER + LABEL_RADIUS * Math.cos(rad));
+    text.setAttribute("y", CENTER + LABEL_RADIUS * Math.sin(rad));
     text.setAttribute("class", "numLabel");
     text.textContent = num;
     numbersGroup.appendChild(text);
     labelEls.push({ el: text, angle: angleDeg });
   });
 
-  // Time Synchronization Logic
-  var serverOffsetMs = 0;
-  var isSyncing = false;
-  var lastPingMs = 0;
+  /* ------------------------------------------------------------------ *
+   * Test button
+   * ------------------------------------------------------------------ */
+  var testEffectUntil = 0;
+  btnTestEffect.addEventListener("click", function () {
+    ensureAudioContext();
+    testEffectUntil = performance.now() + targetDurationMs;
+    if (audioReady()) buildBeep(audioCtx.currentTime + 0.02);
+  });
 
-  var baseServerTimestamp = Date.now();
-  var basePerfTimestamp = performance.now();
-
+  /* ------------------------------------------------------------------ *
+   * Render loop
+   * ------------------------------------------------------------------ */
   function pad(n, len) {
-    len = len || 2;
     n = String(Math.floor(n));
-    while (n.length < len) n = "0" + n;
+    while (n.length < (len || 2)) n = "0" + n;
     return n;
   }
 
-  function getCurrentServerDate() {
-    var elapsed = performance.now() - basePerfTimestamp;
-    return new Date(baseServerTimestamp + elapsed);
-  }
-
-  function updateOffsetDisplay(offsetMs, pingMs, sourceName) {
-    serverOffsetMs = offsetMs;
-    baseServerTimestamp = Date.now() + offsetMs;
-    basePerfTimestamp = performance.now();
-
-    var offsetSec = (offsetMs / 1000).toFixed(3);
-    var sign = offsetMs >= 0 ? "+" : "";
-    diffTimeEl.textContent = sign + offsetSec + " s";
-    diffTimeEl.style.color = Math.abs(offsetMs) < 100 ? "#2ea043" : (Math.abs(offsetMs) < 1000 ? "#58a6ff" : "#e3b341");
-    
-    inputManualOffset.value = (offsetMs / 1000).toFixed(3);
-
-    if (pingMs !== undefined) {
-      pingValueEl.textContent = pingMs + " ms";
-    }
-
-    if (sourceName) {
-      statusText.textContent = sourceName;
-    }
-  }
-
-  btnApplyOffset.addEventListener("click", function () {
-    var manualSec = parseFloat(inputManualOffset.value) || 0;
-    var manualMs = manualSec * 1000;
-    updateOffsetDisplay(manualMs, lastPingMs, "Qo'lda sozlangan (" + (manualSec >= 0 ? "+" : "") + manualSec.toFixed(3) + "s)");
-    statusDot.className = "status-dot ok";
-  });
-
-  var SYNC_ENDPOINTS = [
-    { url: "/api/time", type: "json-proxy", name: "UZEX Proxy Server" },
-    { url: "http://localhost:3000/api/time", type: "json-proxy", name: "UZEX Local Server (3000)" },
-    { url: "http://127.0.0.1:3000/api/time", type: "json-proxy", name: "UZEX Local Server (127.0.0.1)" },
-    { url: "https://time.uzex.uz/Home/Index", type: "uzex-direct", name: "time.uzex.uz (To'g'ridan-to'g'ri)" }
-  ];
-
-  async function performPreciseSync() {
-    if (isSyncing) return;
-    isSyncing = true;
-    statusDot.className = "status-dot syncing";
-    statusText.textContent = "Sinxronlanmoqda...";
-
-    var synced = false;
-
-    for (var i = 0; i < SYNC_ENDPOINTS.length; i++) {
-      var ep = SYNC_ENDPOINTS[i];
-      try {
-        var t0 = performance.now();
-        var t0_date = Date.now();
-
-        var resp = await fetch(ep.url + (ep.url.indexOf("?") === -1 ? "?_=" : "&_=") + Date.now(), {
-          cache: "no-store",
-          headers: {
-            "Accept": "application/json, text/plain, */*",
-            "X-Requested-With": "XMLHttpRequest"
-          }
-        });
-
-        if (!resp.ok) continue;
-
-        var t1 = performance.now();
-        var rtt = t1 - t0;
-        var serverTs = 0;
-
-        if (ep.type === "json-proxy") {
-          var json = await resp.json();
-          if (json && json.success && json.serverTimestamp) {
-            serverTs = json.serverTimestamp;
-            rtt = json.rtt || rtt;
-          }
-        } else {
-          var txt = await resp.text();
-          serverTs = parseFloat(txt.trim());
-        }
-
-        if (serverTs && !isNaN(serverTs) && serverTs > 1600000000000) {
-          var estimatedServerTimeAtT1 = serverTs + (rtt / 2);
-          var localTimeAtT1 = t0_date + rtt;
-          var offset = estimatedServerTimeAtT1 - localTimeAtT1;
-
-          lastPingMs = Math.round(rtt);
-          updateOffsetDisplay(offset, lastPingMs, "🟢 UZEX serveriga sinxronlandi");
-          statusDot.className = "status-dot ok";
-          synced = true;
-          break;
-        }
-      } catch (err) {}
-    }
-
-    if (!synced) {
-      statusDot.className = "status-dot error";
-      statusText.textContent = "⚠️ Sinxronlanmadi (Lokal vaqt)";
-      pingValueEl.textContent = "--";
-    }
-
-    isSyncing = false;
-  }
-
-  btnSync.addEventListener("click", function () {
-    ensureAudioContext();
-    performPreciseSync();
-  });
-
-  setInterval(performPreciseSync, 20000);
-
-  // Test effect and audio button
-  var testEffectActiveUntil = 0;
-  btnTestEffect.addEventListener("click", function () {
-    ensureAudioContext();
-    testEffectActiveUntil = performance.now() + targetDurationMs;
-    playHitSound();
-  });
-
-  // High-frequency Render Loop
-  var wasTargetHit = false;
+  var visualOn = false;
+  var lastLabelIdx = -1;
 
   function renderLoop() {
+    var perfNow = performance.now();
+    slew(perfNow);
+    updateSchedule(perfNow);
+
+    var sNow = serverNowAt(perfNow);
+
+    // --- local PC clock ---
     var nowLocal = new Date();
-    var nowServer = getCurrentServerDate();
+    localClockEl.textContent = pad(nowLocal.getHours()) + ":" + pad(nowLocal.getMinutes()) + ":" + pad(nowLocal.getSeconds());
+    localMsEl.textContent = "." + pad(nowLocal.getMilliseconds(), 3);
 
-    // Local PC time display
-    var lh = nowLocal.getHours();
-    var lm = nowLocal.getMinutes();
-    var ls = nowLocal.getSeconds();
-    var lms = nowLocal.getMilliseconds();
-    localClockEl.textContent = pad(lh) + ":" + pad(lm) + ":" + pad(ls);
-    localMsEl.textContent = "." + pad(lms, 3);
+    // --- UzEx clock, rendered in Tashkent time whatever the viewer's zone ---
+    var tzDate = new Date(sNow + tzOffsetMs);
+    var subMs = ((sNow % 1000) + 1000) % 1000;
+    serverClockEl.textContent = pad(tzDate.getUTCHours()) + ":" + pad(tzDate.getUTCMinutes()) + ":" + pad(tzDate.getUTCSeconds());
+    serverMsEl.textContent = "." + pad(subMs, 3);
 
-    // Server time display
-    var sh = nowServer.getHours();
-    var sm = nowServer.getMinutes();
-    var ss = nowServer.getSeconds();
-    var sms = nowServer.getMilliseconds();
-    serverClockEl.textContent = pad(sh) + ":" + pad(sm) + ":" + pad(ss);
-    serverMsEl.textContent = "." + pad(sms, 3);
+    // --- target window ---
+    // Never announce one off an unsynced clock: this PC's idea of 59.750 is
+    // not UzEx's, and a confidently wrong signal is worse than none.
+    var minuteMs = ((sNow % 60000) + 60000) % 60000;
+    var end = targetStartMinuteMs + targetDurationMs;
+    var inWindow = locked && ((end <= 60000)
+      ? (minuteMs >= targetStartMinuteMs && minuteMs < end)
+      : (minuteMs >= targetStartMinuteMs || minuteMs < end % 60000));
 
-    // TARGET EFFECT CONDITION (Starts at 59.750s and lasts 800ms)
-    var currentMinuteMs = (ss * 1000) + sms;
-    var isRealTargetHit = false;
-    
-    if (targetStartMinuteMs + targetDurationMs <= 60000) {
-      isRealTargetHit = (currentMinuteMs >= targetStartMinuteMs && currentMinuteMs < targetStartMinuteMs + targetDurationMs);
-    } else {
-      var wrapEndMs = (targetStartMinuteMs + targetDurationMs) % 60000;
-      isRealTargetHit = (currentMinuteMs >= targetStartMinuteMs || currentMinuteMs < wrapEndMs);
+    var isHit = inWindow || (perfNow < testEffectUntil);
+
+    if (isHit && !visualOn) {
+      innerCircle.classList.add("target-hit");
+      outerRing.classList.add("glow");
+      needle.classList.add("glow");
+      serverClockWrap.classList.add("active-target");
+      targetBadge.classList.add("active");
+      targetBadgeText.textContent = "⚡ TARGET FAOL: " +
+        (targetStartMinuteMs / 1000).toFixed(3) + "s (" + (targetDurationMs / 1000).toFixed(2) + "s)";
+    } else if (!isHit && visualOn) {
+      innerCircle.classList.remove("target-hit");
+      outerRing.classList.remove("glow");
+      needle.classList.remove("glow");
+      serverClockWrap.classList.remove("active-target");
+      targetBadge.classList.remove("active");
+      setIdleBadgeText();
+    }
+    visualOn = isHit;
+
+    // Announce the window once, and fall back to an immediate beep if the
+    // pre-scheduled one never got armed (audio locked, or the tab was frozen).
+    if (inWindow) {
+      var windowStart = Math.floor(sNow / 60000) * 60000 + targetStartMinuteMs;
+      if (minuteMs < targetStartMinuteMs) windowStart -= 60000; // wrapped tail
+      if (firedWindow !== windowStart) {
+        var preScheduled = (soundScheduledFor === windowStart);
+        lastHitErrorMs = sNow - windowStart;
+        // Only beep here if the pre-scheduled one never happened AND we are
+        // genuinely at the start of the window (not joining it late).
+        if (!preScheduled && audioEnabled && audioReady() && lastHitErrorMs < 250) {
+          buildBeep(audioCtx.currentTime + 0.005);
+        }
+        lastHitText.textContent = "Oxirgi signal: " + fmtClock(windowStart) +
+          " · " + (preScheduled ? "oldindan rejalashtirilgan (audio soati)" : "zaxira (rAF)") +
+          " · vizual kechikish " + lastHitErrorMs.toFixed(0) + " ms";
+        firedWindow = windowStart;
+      }
     }
 
-    var isTestHit = (performance.now() < testEffectActiveUntil);
-    var isTargetHit = isRealTargetHit || isTestHit;
-
-    // Trigger visual effect and play sound at the exact start moment
-    if (isTargetHit) {
-      if (!wasTargetHit) {
-        innerCircle.classList.add("target-hit");
-        outerRing.classList.add("glow");
-        needle.classList.add("glow");
-        serverClockWrap.classList.add("active-target");
-        targetBadge.classList.add("active");
-        
-        var durSec = (targetDurationMs / 1000).toFixed(2);
-        targetBadgeText.textContent = "⚡ TARGET FAOL: " + (targetStartMinuteMs / 1000).toFixed(3) + "s (" + durSec + "s)";
-        
-        playHitSound();
-      }
-    } else {
-      if (wasTargetHit) {
-        innerCircle.classList.remove("target-hit");
-        outerRing.classList.remove("glow");
-        needle.classList.remove("glow");
-        serverClockWrap.classList.remove("active-target");
-        targetBadge.classList.remove("active");
-        updateConfigValues();
-      }
+    // --- needle + active digit ---
+    needle.setAttribute("transform", "rotate(" + ((subMs / 1000) * 360) + " 200 200)");
+    var tenth = Math.floor(subMs / 100);
+    if (tenth !== lastLabelIdx) {
+      if (labelEls[lastLabelIdx]) labelEls[lastLabelIdx].el.classList.remove("active");
+      if (labelEls[tenth]) labelEls[tenth].el.classList.add("active");
+      lastLabelIdx = tenth;
     }
-    wasTargetHit = isTargetHit;
 
-    // Needle Rotation (0..1000ms -> 0..360deg)
-    var needleAngle = (sms / 1000) * 360;
-    needle.setAttribute("transform", "rotate(" + needleAngle + " 200 200)");
+    // --- stats ---
+    diffTimeEl.textContent = (sNow - Date.now() >= 0 ? "+" : "") + ((sNow - Date.now()) / 1000).toFixed(3) + " s";
+    var absOff = Math.abs(sNow - Date.now());
+    diffTimeEl.style.color = absOff < 100 ? "#2ea043" : (absOff < 1000 ? "#58a6ff" : "#e3b341");
+    pingValueEl.textContent = lastRtt === null ? "-- ms" : Math.round(lastRtt) + " ms";
+    accValueEl.textContent = bestUncert === null ? "± -- ms" : "± " + bestUncert.toFixed(0) + " ms";
 
-    // Highlight active dial number
-    var currentTenth = Math.floor(sms / 100);
-    labelEls.forEach(function (item, idx) {
-      if (idx === currentTenth) {
-        item.el.classList.add("active");
-      } else {
-        item.el.classList.remove("active");
-      }
-    });
-
-    // Countdown to next target window
-    var diffMs = targetStartMinuteMs - currentMinuteMs;
-    if (diffMs <= 0) diffMs += 60000;
-    var countdownSec = (diffMs / 1000).toFixed(1);
-    nextHitText.textContent = "Keyingi signalgacha (" + (targetStartMinuteMs/1000).toFixed(3) + "s): " + countdownSec + " sek";
+    // --- countdown ---
+    if (!locked) {
+      nextHitText.textContent = "UzEx bilan sinxron kutilmoqda - signal o'chirilgan";
+    } else {
+      var toGo = nextTargetServerMs(sNow) - sNow;
+      nextHitText.textContent = "Keyingi signal (" + (targetStartMinuteMs / 1000).toFixed(3) + "s) gacha: " +
+        (toGo / 1000).toFixed(1) + " sek" +
+        (armed ? " · ovoz rejalashtirildi" : "");
+    }
 
     requestAnimationFrame(renderLoop);
   }
 
-  performPreciseSync();
+  function fmtClock(serverMs) {
+    var d = new Date(serverMs + tzOffsetMs);
+    return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) +
+      "." + pad(((serverMs % 1000) + 1000) % 1000, 3);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Go
+   * ------------------------------------------------------------------ */
+  // Read the inputs rather than trusting the defaults: browsers restore field
+  // values across a reload, so the markup and the config can disagree.
+  updateConfigValues();
+  syncBurst();
   requestAnimationFrame(renderLoop);
 
 })();
