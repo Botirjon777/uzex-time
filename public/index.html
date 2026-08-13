@@ -550,7 +550,7 @@
       <span class="logo-badge">UZEX SYNC</span>
       <div>
         <div class="title-text">UzEx Server Vaqti Sinxronizatori</div>
-        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank" rel="noopener">time.uzex.uz</a> · har 30 soniyada avto-sinxron</div>
+        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank" rel="noopener">time.uzex.uz</a> · har daqiqa :10 va :40 soniyasida avto-sinxron</div>
       </div>
     </div>
     <div class="status-indicator">
@@ -730,7 +730,6 @@
   /* ------------------------------------------------------------------ *
    * Tuning constants
    * ------------------------------------------------------------------ */
-  var SYNC_INTERVAL_MS = 30000;   // auto-sync cadence: every 30s
   var BURST_COUNT      = 6;      // samples taken back-to-back on first lock
   var BURST_GAP_MS     = 140;
   // Generous on purpose: through the proxy a round trip is ~850ms, and a cold
@@ -1010,13 +1009,40 @@
       statusDot.className = "status-dot error";
       statusText.textContent = "⚠️ Sinxronlanmadi (lokal vaqt)";
     }
+    scheduleNextAutoSync();
   }
 
   function sleep(ms) {
     return new Promise(function (r) { setTimeout(r, ms); });
   }
 
-  setInterval(function () { syncOnce(false); }, SYNC_INTERVAL_MS);
+  var autoSyncTimer = null;
+
+  function scheduleNextAutoSync() {
+    if (autoSyncTimer) clearTimeout(autoSyncTimer);
+
+    var now = serverNow();
+    var minuteMs = ((now % 60000) + 60000) % 60000;
+
+    var targetMs;
+    if (minuteMs < 10000 - 100) {
+      targetMs = 10000;
+    } else if (minuteMs < 40000 - 100) {
+      targetMs = 40000;
+    } else {
+      targetMs = 70000; // 10s of next minute
+    }
+
+    var msToWait = targetMs - minuteMs;
+
+    autoSyncTimer = setTimeout(function () {
+      syncOnce(false).then(function () {
+        scheduleNextAutoSync();
+      }).catch(function () {
+        scheduleNextAutoSync();
+      });
+    }, msToWait);
+  }
 
   document.addEventListener("visibilitychange", function () {
     // A backgrounded tab may have been frozen; re-lock hard on return.
