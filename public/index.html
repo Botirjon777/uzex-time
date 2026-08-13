@@ -187,6 +187,15 @@
     text-shadow: 0 0 24px rgba(74, 222, 128, 0.9);
   }
 
+  .server-time-display .time-main {
+    font-size: clamp(38px, 5.5vw, 52px);
+    font-weight: 800;
+  }
+
+  .server-time-display .time-ms {
+    font-size: clamp(20px, 3vw, 26px);
+  }
+
   .local-time-display {
     color: var(--text-primary);
   }
@@ -541,7 +550,7 @@
       <span class="logo-badge">UZEX SYNC</span>
       <div>
         <div class="title-text">UzEx Server Vaqti Sinxronizatori</div>
-        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank" rel="noopener">time.uzex.uz</a> · har 2 soniyada avto-sinxron</div>
+        <div class="server-source">Manba: <a href="https://time.uzex.uz" target="_blank" rel="noopener">time.uzex.uz</a> · har 30 soniyada avto-sinxron</div>
       </div>
     </div>
     <div class="status-indicator">
@@ -566,7 +575,13 @@
       <div class="time-block">
         <div class="time-label">
           <span>UZEX Server Vaqti (Toshkent)</span>
-          <span style="color: var(--accent-red); font-size: 11px;" id="serverLiveTag">● LIVE</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="btn btn-secondary" id="btnSyncCard" style="padding: 2px 8px; font-size: 11px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; height: 22px; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); color: var(--text-primary);" title="Manual sinxronlash">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              Sinxronlash
+            </button>
+            <span style="color: var(--accent-red); font-size: 11px;" id="serverLiveTag">● LIVE</span>
+          </div>
         </div>
         <div class="time-display server-time-display" id="serverClockWrap">
           <div class="time-main" id="serverClock">00:00:00</div>
@@ -704,6 +719,7 @@
   var tickMarksGroup  = document.getElementById("tickMarks");
 
   var btnSync         = document.getElementById("btnSync");
+  var btnSyncCard     = document.getElementById("btnSyncCard");
   var btnAudio        = document.getElementById("btnAudio");
   var btnTestEffect   = document.getElementById("btnTestEffect");
   var inputStartMs    = document.getElementById("inputStartMs");
@@ -714,10 +730,13 @@
   /* ------------------------------------------------------------------ *
    * Tuning constants
    * ------------------------------------------------------------------ */
-  var SYNC_INTERVAL_MS = 2000;   // auto-sync cadence requested: every 2s
+  var SYNC_INTERVAL_MS = 30000;   // auto-sync cadence: every 30s
   var BURST_COUNT      = 6;      // samples taken back-to-back on first lock
   var BURST_GAP_MS     = 140;
-  var REQ_TIMEOUT_MS   = 1800;   // must stay below the sync cadence x2
+  // Generous on purpose: through the proxy a round trip is ~850ms, and a cold
+  // start pushed one to 1.7s. Aborting those was making the page fall through
+  // to the next endpoint. The in-flight guard stops requests piling up.
+  var REQ_TIMEOUT_MS   = 5000;
   var SAMPLE_TTL_MS    = 30000;  // sliding window the clock is fitted over
   var MAX_SAMPLES      = 14;
   var SNAP_MS          = 400;    // above this we step instead of slewing
@@ -863,14 +882,26 @@
    * Sync transport
    * ------------------------------------------------------------------ */
   var isFileProtocol = (location.protocol === "file:");
+  var isLocalPage = isFileProtocol ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "[::1]";
 
-  var ENDPOINTS = [
-    { url: "/api/time",                        type: "proxy",  name: "UZEX Proxy" },
-    { url: "http://localhost:3000/api/time",   type: "proxy",  name: "Lokal server (3000)" },
-    { url: "http://127.0.0.1:3000/api/time",   type: "proxy",  name: "Lokal server (127.0.0.1)" },
-    { url: "https://time.uzex.uz/Home/Index",  type: "direct", name: "time.uzex.uz (to'g'ridan)" }
-  ];
-  if (isFileProtocol) ENDPOINTS = ENDPOINTS.slice(1); // "/api/time" is meaningless on file://
+  var ENDPOINTS = [];
+  // "/api/time" is meaningless on file://
+  if (!isFileProtocol) {
+    ENDPOINTS.push({ url: "/api/time", type: "proxy", name: "UZEX Proxy" });
+  }
+  // The dev server - offered only to a page that is itself running locally. A
+  // deployed page must never reach into the visitor's own machine: it would
+  // silently sync against whatever happens to answer on their port 3000.
+  if (isLocalPage) {
+    ENDPOINTS.push({ url: "http://localhost:3000/api/time", type: "proxy", name: "Lokal server (3000)" });
+    ENDPOINTS.push({ url: "http://127.0.0.1:3000/api/time", type: "proxy", name: "Lokal server (127.0.0.1)" });
+  }
+  // Last resort. time.uzex.uz sends no CORS headers, so this only works if
+  // that ever changes - but it costs nothing to try once everything else failed.
+  ENDPOINTS.push({ url: "https://time.uzex.uz/Home/Index", type: "direct", name: "time.uzex.uz (to'g'ridan)" });
 
   var activeEndpoint = null;
   var inFlight = false;
@@ -948,7 +979,7 @@
           lastRtt = s.rtt;
           addSample(s.baseEq, s.uncert, s.perf);
           statusDot.className = "status-dot ok";
-          statusText.textContent = "🟢 " + order[i].name;
+          statusText.textContent = order[i].name; // the dot already carries the colour
           return true;
         } catch (err) {
           if (order[i] === activeEndpoint) failStreak++;
@@ -993,13 +1024,18 @@
   });
   window.addEventListener("online", function () { syncBurst(); });
 
-  btnSync.addEventListener("click", function () {
+  function handleManualSync() {
     ensureAudioContext();
     // Forget the sample history and re-measure, but keep the existing lock:
     // dropping it would disable the signal until the burst finishes.
     samples = [];
     syncBurst();
-  });
+  }
+
+  btnSync.addEventListener("click", handleManualSync);
+  if (btnSyncCard) {
+    btnSyncCard.addEventListener("click", handleManualSync);
+  }
 
   btnApplyOffset.addEventListener("click", function () {
     var v = parseFloat(inputManualOffset.value);
@@ -1227,13 +1263,13 @@
   /* ------------------------------------------------------------------ *
    * Dial construction
    * ------------------------------------------------------------------ */
-  var NUM_ORDER = [10, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  var NUM_ORDER = [60, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
   var LABEL_RADIUS = 145;
   var CENTER = 200;
   var labelEls = [];
 
-  for (var t = 0; t < 50; t++) {
-    var tickAngle = (t * (360 / 50)) - 90;
+  for (var t = 0; t < 60; t++) {
+    var tickAngle = (t * (360 / 60)) - 90;
     var tickRad = (tickAngle * Math.PI) / 180;
     var isMajor = (t % 5 === 0);
     var r1 = isMajor ? 172 : 178;
@@ -1251,7 +1287,7 @@
   }
 
   NUM_ORDER.forEach(function (num, idx) {
-    var angleDeg = idx * 36 - 90;
+    var angleDeg = idx * 30 - 90;
     var rad = (angleDeg * Math.PI) / 180;
     var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
     text.setAttribute("x", CENTER + LABEL_RADIUS * Math.cos(rad));
@@ -1352,12 +1388,13 @@
     }
 
     // --- needle + active digit ---
-    needle.setAttribute("transform", "rotate(" + ((subMs / 1000) * 360) + " 200 200)");
-    var tenth = Math.floor(subMs / 100);
-    if (tenth !== lastLabelIdx) {
+    var secondsInMinute = ((sNow % 60000) + 60000) % 60000 / 1000;
+    needle.setAttribute("transform", "rotate(" + ((secondsInMinute / 60) * 360) + " 200 200)");
+    var activeIdx = Math.round(secondsInMinute / 5) % 12;
+    if (activeIdx !== lastLabelIdx) {
       if (labelEls[lastLabelIdx]) labelEls[lastLabelIdx].el.classList.remove("active");
-      if (labelEls[tenth]) labelEls[tenth].el.classList.add("active");
-      lastLabelIdx = tenth;
+      if (labelEls[activeIdx]) labelEls[activeIdx].el.classList.add("active");
+      lastLabelIdx = activeIdx;
     }
 
     // --- stats ---
