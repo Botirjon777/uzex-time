@@ -647,11 +647,12 @@
         <!-- Center Interactive Disc (turns green at 59.750s for 0.8s) -->
         <circle id="innerCircle" cx="200" cy="200" r="184"></circle>
 
-        <!-- Tick marks around ring -->
+        <!-- Ticks and Numbers -->
         <g id="tickMarks"></g>
-
-        <!-- Numbers 10, 1..9 -->
         <g id="numbers"></g>
+
+        <!-- Large digital seconds display inside the circle -->
+        <text id="centerSeconds" x="200" y="275" font-size="64" font-weight="900" fill="rgba(88, 166, 255, 0.15)" text-anchor="middle" dominant-baseline="central" style="user-select: none; font-variant-numeric: tabular-nums; font-family: monospace; transition: fill 0.2s ease;"></text>
 
         <!-- Rotating Needle (sub-second millisecond rotation) -->
         <line id="needle" x1="200" y1="200" x2="200" y2="52"></line>
@@ -1289,7 +1290,7 @@
   /* ------------------------------------------------------------------ *
    * Dial construction
    * ------------------------------------------------------------------ */
-  var NUM_ORDER = [60, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+  var NUM_ORDER = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   var LABEL_RADIUS = 145;
   var CENTER = 200;
   var labelEls = [];
@@ -1413,14 +1414,26 @@
       }
     }
 
-    // --- needle + active digit ---
-    var secondsInMinute = ((sNow % 60000) + 60000) % 60000 / 1000;
-    needle.setAttribute("transform", "rotate(" + ((secondsInMinute / 60) * 360) + " 200 200)");
-    var activeIdx = Math.round(secondsInMinute / 5) % 12;
+    // --- needle + active digit (sub-second millisecond rotation) ---
+    needle.setAttribute("transform", "rotate(" + ((subMs / 1000) * 360) + " 200 200)");
+    var activeIdx = Math.round((subMs / 1000) * 12) % 12;
     if (activeIdx !== lastLabelIdx) {
       if (labelEls[lastLabelIdx]) labelEls[lastLabelIdx].el.classList.remove("active");
       if (labelEls[activeIdx]) labelEls[activeIdx].el.classList.add("active");
       lastLabelIdx = activeIdx;
+    }
+
+    // --- center seconds ---
+    var centerSeconds = document.getElementById("centerSeconds");
+    if (centerSeconds) {
+      centerSeconds.textContent = pad(tzDate.getUTCSeconds());
+      if (isHit) {
+        centerSeconds.setAttribute("fill", "rgba(74, 222, 128, 0.35)");
+        centerSeconds.style.filter = "drop-shadow(0 0 8px rgba(74, 222, 128, 0.6))";
+      } else {
+        centerSeconds.setAttribute("fill", "rgba(88, 166, 255, 0.15)");
+        centerSeconds.style.filter = "none";
+      }
     }
 
     // --- stats ---
