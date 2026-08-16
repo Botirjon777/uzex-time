@@ -261,30 +261,151 @@
     color: var(--glow-green);
   }
 
-  /* Manual offset row */
-  .manual-offset-box {
+  /* Bid timing panel: lead compensation + reaction calibration */
+  .timing-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .timing-panel h4 {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .lead-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px dashed var(--card-border);
-    border-radius: 8px;
-    padding: 6px 10px;
+    gap: 8px;
     font-size: 11px;
     color: var(--text-secondary);
   }
 
-  .manual-offset-box input {
-    width: 72px;
-    background: rgba(0,0,0,0.5);
+  .lead-row input {
+    width: 78px;
+    background: rgba(0, 0, 0, 0.5);
     border: 1px solid var(--card-border);
     border-radius: 4px;
     color: #58a6ff;
-    padding: 2px 6px;
+    padding: 3px 6px;
     font-size: 12px;
     font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+
+  .lead-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1px dashed var(--card-border);
+    padding-top: 7px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .lead-total b {
+    font-size: 15px;
+    color: var(--glow-green);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .practice-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+
+  .practice-stats div {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+    padding: 5px 2px;
+  }
+
+  .practice-stats span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .practice-stats b {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: #58a6ff;
+  }
+
+  .practice-hint {
+    font-size: 10px;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .mini-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    border-radius: 4px;
+    padding: 3px 9px;
+    cursor: pointer;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .mini-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+  /* Countdown ramp: the anticipation cue. Fills over the last seconds so the
+     eye can predict the beat instead of reacting to it. */
+  .countdown-wrap {
+    position: relative;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .countdown-fill {
+    position: absolute;
+    inset: 0 100% 0 0;
+    background: linear-gradient(90deg, rgba(88, 166, 255, 0.25), rgba(74, 222, 128, 0.55));
+    transition: none;
+  }
+
+  .countdown-label {
+    position: relative;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .countdown-wrap.armed .countdown-label { color: #fff; }
+
+  .countdown-wrap.act {
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
+    border-color: var(--glow-green);
+  }
+
+  .countdown-wrap.act .countdown-label {
+    color: var(--glow-green);
+    text-shadow: 0 0 10px rgba(74, 222, 128, 0.9);
   }
 
   /* Target trigger status bar */
@@ -619,12 +740,55 @@
         </div>
       </div>
 
-      <!-- Manual Offset Quick Tuner -->
-      <div class="manual-offset-box">
-        <span>Qo'shimcha siljish (sek):</span>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <input type="number" id="inputManualOffset" step="0.005" value="0.000" placeholder="+0.040">
-          <button style="background:rgba(255,255,255,0.1); border:none; color:#fff; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:11px;" id="btnApplyOffset">O'rnatish</button>
+      <!-- Anticipation countdown: 3 - 2 - 1 - HOZIR -->
+      <div class="countdown-wrap" id="countdownWrap">
+        <div class="countdown-fill" id="countdownFill"></div>
+        <div class="countdown-label" id="countdownLabel">kutilmoqda...</div>
+      </div>
+
+      <!-- Bid timing: lead compensation + personal reaction calibration -->
+      <div class="timing-panel">
+        <h4>Bosish vaqtini oldinga surish</h4>
+
+        <div class="lead-row">
+          <span>Reaksiya (o'lchangan, ms):</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="number" id="inputReactionLead" step="10" value="0">
+            <button class="mini-btn" id="btnApplyMeasured" title="Mashq natijasidagi o'rtacha kechikishni qo'yish">O'lchovni qo'llash</button>
+          </div>
+        </div>
+
+        <div class="lead-row">
+          <span>Navbat zaxirasi (server, ms):</span>
+          <input type="number" id="inputQueueLead" step="50" value="0">
+        </div>
+
+        <div class="lead-total">
+          <span>Signal target'dan oldin:</span>
+          <b id="leadTotalText">0 ms</b>
+        </div>
+
+        <h4 style="margin-top:2px;">Mashq (kalibrovka)</h4>
+        <div class="practice-stats">
+          <div><span>Urinish</span><b id="practiceCount">0</b></div>
+          <div><span>O'rtacha</span><b id="practiceMean">-- ms</b></div>
+          <div><span>Tarqoqlik</span><b id="practiceSd">-- ms</b></div>
+        </div>
+        <div class="practice-hint" id="practiceHint">
+          Oxirgi zarbaga (<b>HOZIR</b>) mos ravishda <b>PROBEL</b> bosing.
+          3-2-1 sanoqni oldindan his qilib bosing - eshitib reaksiya qilmang.
+        </div>
+        <div style="display:flex; gap:6px; justify-content:center;">
+          <button class="mini-btn" id="btnPracticeReset">Mashqni tozalash</button>
+          <button class="mini-btn" id="btnPracticeTap">Bu yerni bosish (PROBEL o'rniga)</button>
+        </div>
+
+        <div class="lead-row" style="border-top:1px dashed var(--card-border); padding-top:7px;">
+          <span>Qo'shimcha soat siljishi (sek):</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="number" id="inputManualOffset" step="0.005" value="0.000" placeholder="+0.040">
+            <button class="mini-btn" id="btnApplyOffset">O'rnatish</button>
+          </div>
         </div>
       </div>
 
@@ -678,13 +842,16 @@
       ⚡ Effekt va Ovozni Sinash (0.8s)
     </button>
 
-    <div class="range-config" title="Boshlanish vaqti va effekt davomiyligi">
-      <span>Boshlanish:</span>
+    <div class="range-config" title="Bosish tushishi kerak bo'lgan lahza, effekt davomiyligi va sanoq zarblari soni">
+      <span>Target (bosish tushadi):</span>
       <input type="number" id="inputStartMs" value="59.75" min="0" max="59.999" step="0.05">
       <span>sek</span>
       <span style="margin-left:6px;">Davomiylik:</span>
       <input type="number" id="inputDurationMs" value="800" min="100" max="3000" step="50">
       <span>ms</span>
+      <span style="margin-left:6px;">Sanoq:</span>
+      <input type="number" id="inputCountdownBeats" value="3" min="0" max="8" step="1">
+      <span>zarba</span>
     </div>
   </footer>
 
@@ -713,6 +880,20 @@
   var inputManualOffset = document.getElementById("inputManualOffset");
   var btnApplyOffset  = document.getElementById("btnApplyOffset");
 
+  var countdownWrap   = document.getElementById("countdownWrap");
+  var countdownFill   = document.getElementById("countdownFill");
+  var countdownLabel  = document.getElementById("countdownLabel");
+  var inputReactionLead = document.getElementById("inputReactionLead");
+  var inputQueueLead  = document.getElementById("inputQueueLead");
+  var leadTotalText   = document.getElementById("leadTotalText");
+  var practiceCountEl = document.getElementById("practiceCount");
+  var practiceMeanEl  = document.getElementById("practiceMean");
+  var practiceSdEl    = document.getElementById("practiceSd");
+  var practiceHint    = document.getElementById("practiceHint");
+  var btnApplyMeasured = document.getElementById("btnApplyMeasured");
+  var btnPracticeReset = document.getElementById("btnPracticeReset");
+  var btnPracticeTap  = document.getElementById("btnPracticeTap");
+
   var innerCircle     = document.getElementById("innerCircle");
   var outerRing       = document.getElementById("outerRing");
   var needle          = document.getElementById("needle");
@@ -725,6 +906,7 @@
   var btnTestEffect   = document.getElementById("btnTestEffect");
   var inputStartMs    = document.getElementById("inputStartMs");
   var inputDurationMs = document.getElementById("inputDurationMs");
+  var inputCountdownBeats = document.getElementById("inputCountdownBeats");
   var audioIcon       = document.getElementById("audioIcon");
   var audioText       = document.getElementById("audioText");
 
@@ -744,12 +926,36 @@
   var LOOKAHEAD_MS     = 3000;   // how early the beep is handed to Web Audio
   var REARM_TOL_MS     = 4;      // re-schedule if the estimate moves this much
   var FREEZE_MS        = 150;    // never touch a beep this close to firing
+  var COUNTDOWN_GAP_MS = 1000;   // spacing of the 3-2-1 ticks
+  var PRACTICE_WINDOW_MS = 2500; // a keypress this near a beat counts as a try
+  var MAX_PRACTICE     = 40;     // rolling window the reaction stats are fitted over
 
   /* ------------------------------------------------------------------ *
    * Target window configuration
    * ------------------------------------------------------------------ */
   var targetStartMinuteMs = 59750; // 59.750s inside every minute
   var targetDurationMs    = 800;
+
+  /* ------------------------------------------------------------------ *
+   * Lead time
+   *
+   * `targetStartMinuteMs` is the moment the bid must LAND on the server.
+   * A human cannot land a click at the instant they hear a sound, so the cue
+   * has to fire earlier by everything that happens in between:
+   *
+   *   reactionLeadMs - ear -> brain -> finger, measured in practice mode
+   *   queueLeadMs    - the auction client plus the server's accept queue when
+   *                    hundreds of bidders fire at once; observed, not guessed
+   *
+   * The clock itself is never shifted by these - only the cue moves, so the
+   * displayed time stays true and stays comparable with the auction screen.
+   * ------------------------------------------------------------------ */
+  var reactionLeadMs = 0;
+  var queueLeadMs    = 0;
+  var countdownBeats = 3;
+
+  function totalLeadMs() { return reactionLeadMs + queueLeadMs; }
+  function countdownSpanMs() { return countdownBeats * COUNTDOWN_GAP_MS; }
 
   function updateConfigValues() {
     var rawStart = parseFloat(inputStartMs.value);
@@ -759,20 +965,63 @@
     var dur = parseInt(inputDurationMs.value, 10);
     targetDurationMs = (isFinite(dur) && dur >= 50) ? dur : 800;
 
+    var beats = parseInt(inputCountdownBeats.value, 10);
+    countdownBeats = (isFinite(beats) && beats >= 0 && beats <= 8) ? beats : 3;
+
+    var react = parseFloat(inputReactionLead.value);
+    reactionLeadMs = isFinite(react) ? Math.max(-2000, Math.min(5000, react)) : 0;
+
+    var queue = parseFloat(inputQueueLead.value);
+    queueLeadMs = isFinite(queue) ? Math.max(0, Math.min(30000, queue)) : 0;
+
+    leadTotalText.textContent = Math.round(totalLeadMs()) + " ms";
+
     setIdleBadgeText();
     disarm(); // the next fire moment moved - throw away any armed beep
+    saveSettings();
+  }
+
+  /* Settings survive a reload: at the venue the page will be reopened and
+     nobody should have to re-measure their reaction under time pressure. */
+  var STORE_KEY = "uzex-time.settings.v1";
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        start: inputStartMs.value,
+        duration: inputDurationMs.value,
+        beats: inputCountdownBeats.value,
+        reaction: inputReactionLead.value,
+        queue: inputQueueLead.value
+      }));
+    } catch (e) {}
+  }
+
+  function loadSettings() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s.start    != null) inputStartMs.value = s.start;
+      if (s.duration != null) inputDurationMs.value = s.duration;
+      if (s.beats    != null) inputCountdownBeats.value = s.beats;
+      if (s.reaction != null) inputReactionLead.value = s.reaction;
+      if (s.queue    != null) inputQueueLead.value = s.queue;
+    } catch (e) {}
   }
 
   function setIdleBadgeText() {
-    targetBadgeText.textContent = "Signal oynasi: " +
-      (targetStartMinuteMs / 1000).toFixed(3) + "s (" +
-      (targetDurationMs / 1000).toFixed(2) + "s davomiylik)";
+    var cue = (targetStartMinuteMs - totalLeadMs()) / 1000;
+    if (cue < 0) cue += 60; // the cue can sit in the previous minute
+    targetBadgeText.textContent = "Target " + (targetStartMinuteMs / 1000).toFixed(3) +
+      "s · bosish signali " + cue.toFixed(3) + "s";
   }
 
-  inputStartMs.addEventListener("change", updateConfigValues);
-  inputDurationMs.addEventListener("change", updateConfigValues);
-  inputStartMs.addEventListener("input", updateConfigValues);
-  inputDurationMs.addEventListener("input", updateConfigValues);
+  [inputStartMs, inputDurationMs, inputCountdownBeats,
+   inputReactionLead, inputQueueLead].forEach(function (el) {
+    el.addEventListener("change", updateConfigValues);
+    el.addEventListener("input", updateConfigValues);
+  });
 
   /* ------------------------------------------------------------------ *
    * Monotonic server clock
@@ -839,6 +1088,8 @@
   var samples = [];
   var bestUncert = null;
   var lastRtt = null;
+  var lastSource = null;    // "body" (exact ms) or "date-header" (edge-detected)
+  var lastUpstream = null;  // which clock we are actually locked onto
 
   function addSample(baseEq, uncert, perf) {
     samples.push({ baseEq: baseEq, uncert: uncert, perf: perf });
@@ -923,7 +1174,7 @@
       var t1 = performance.now();
       if (!resp.ok) throw new Error("HTTP " + resp.status);
 
-      var serverTs, innerRtt = 0, postFetchMs = 0, handlerMs = 0;
+      var serverTs, innerRtt = 0, postFetchMs = 0, handlerMs = 0, resolution = 1;
 
       if (ep.type === "proxy") {
         var j = await resp.json();
@@ -932,6 +1183,9 @@
         innerRtt    = j.innerRtt    || 0;
         postFetchMs = j.postFetchMs || 0;
         handlerMs   = j.handlerMs   || innerRtt;
+        resolution  = j.resolution  || 1;
+        if (j.source) lastSource = j.source;
+        if (j.upstream) lastUpstream = j.upstream;
       } else {
         serverTs = parseFloat((await resp.text()).trim());
       }
@@ -952,11 +1206,59 @@
         baseEq: serverAtT1 - (t1 - clock.basePerf),
         uncert: uncert,
         rtt: clientRtt,
-        perf: t1
+        perf: t1,
+        serverTs: serverTs,
+        resolution: resolution,
+        // The perf instant at which the upstream stamped this response. Edge
+        // detection needs it: it is the only point on our timeline whose server
+        // time we know, and for a truncated clock we only know it to the second.
+        upstreamPerf: t1 - (innerRtt / 2 + postFetchMs + netRtt / 2)
       };
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Second-boundary edge detection
+   *
+   * The HTTP `Date` header is truncated to the second, so a single reading is
+   * only good to +-500 ms - useless for this job. But the *instant it changes*
+   * is an exact server-side event. Probing fast and bracketing that flip
+   * between two readings recovers the boundary to within half the probe gap,
+   * which on a LAN is a few tens of ms. That is what makes it possible to lock
+   * onto the auction host itself, which is the only clock that decides whether
+   * a bid was on time.
+   * ------------------------------------------------------------------ */
+  var EDGE_MAX_PROBES = 32;
+  var EDGE_GAP_MS     = 45;
+
+  async function huntEdge(ep, first) {
+    var prev = first;
+    for (var i = 0; i < EDGE_MAX_PROBES; i++) {
+      await sleep(EDGE_GAP_MS);
+      var cur;
+      try {
+        cur = await requestSample(ep);
+      } catch (e) {
+        continue; // a dropped probe only costs us this iteration
+      }
+      lastRtt = cur.rtt;
+
+      if (Math.floor(cur.serverTs / 1000) > Math.floor(prev.serverTs / 1000)) {
+        var boundary = Math.floor(cur.serverTs / 1000) * 1000;
+        var midPerf  = (prev.upstreamPerf + cur.upstreamPerf) / 2;
+        return {
+          baseEq: boundary - (midPerf - clock.basePerf),
+          uncert: (cur.upstreamPerf - prev.upstreamPerf) / 2 +
+                  (prev.uncert + cur.uncert) / 2,
+          rtt: cur.rtt,
+          perf: cur.perf
+        };
+      }
+      prev = cur;
+    }
+    return null; // no flip seen: better no sample than a +-500 ms one
   }
 
   async function syncOnce(quiet) {
@@ -977,9 +1279,19 @@
           activeEndpoint = order[i];
           failStreak = 0;
           lastRtt = s.rtt;
-          addSample(s.baseEq, s.uncert, s.perf);
+
+          if (s.resolution > 1) {
+            // Truncated clock: one reading is only good to half its resolution,
+            // so spend a burst finding the exact second boundary instead.
+            var edge = await huntEdge(order[i], s);
+            if (edge) addSample(edge.baseEq, edge.uncert, edge.perf);
+          } else {
+            addSample(s.baseEq, s.uncert, s.perf);
+          }
+
           statusDot.className = "status-dot ok";
-          statusText.textContent = order[i].name; // the dot already carries the colour
+          statusText.textContent = order[i].name +
+            (lastSource === "date-header" ? " · Date-qirrasi" : "");
           return true;
         } catch (err) {
           if (order[i] === activeEndpoint) failStreak++;
@@ -1166,6 +1478,31 @@
     }
   }
 
+  /* Countdown tick: short, dry, low. Deliberately unlike the act beat so the
+     ear never confuses "3, 2, 1" with "now" - and quiet enough that the beat
+     lands as an accent, which is what makes the rhythm predictable. */
+  function buildTick(t, index) {
+    if (!audioReady() || !audioEnabled) return null;
+    if (!(t > audioCtx.currentTime)) return null; // a late tick is worse than none
+    try {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "square";
+      // Rising pitch across the count gives the beat an audible approach.
+      osc.frequency.setValueAtTime(index >= 3 ? 440 : (index === 2 ? 523.25 : 659.25), t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.16, t + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.08);
+      return [{ osc: osc, gain: gain }];
+    } catch (e) {
+      return null;
+    }
+  }
+
   function killBeep(nodes) {
     if (!nodes) return;
     var now = audioCtx ? audioCtx.currentTime : 0;
@@ -1189,11 +1526,13 @@
   /* ------------------------------------------------------------------ *
    * Trigger scheduling
    * ------------------------------------------------------------------ */
-  var armed = null;             // { targetServerMs, firePerf, nodes }
-  var soundScheduledFor = null; // window whose beep is already on the audio clock
+  var armed = null;             // { targetServerMs, actPerf, nodes }
+  var soundScheduledFor = null; // window whose sound is already on the audio clock
   var firedWindow = null;       // window already announced by the render loop
   var lastHitErrorMs = null;
+  var VISUAL_SPAN_MS = 3000;    // how long the countdown ramp is on screen
 
+  /* The deadline itself - the moment the bid must land. */
   function nextTargetServerMs(fromServerMs) {
     var minuteStart = Math.floor(fromServerMs / 60000) * 60000;
     var t = minuteStart + targetStartMinuteMs;
@@ -1201,21 +1540,47 @@
     return t;
   }
 
-  function arm(target, firePerf) {
-    armed = { targetServerMs: target, firePerf: firePerf, nodes: null };
-    if (audioEnabled && audioReady()) {
-      armed.nodes = buildBeep(contextTimeForPerf(firePerf));
-      if (armed.nodes) soundScheduledFor = target;
-    }
+  /* The first deadline whose whole cue sequence is still ahead of us. `need` is
+     everything that must fit before the deadline: the lead plus the countdown.
+     Without this the scheduler would keep picking a deadline whose count has
+     already started and re-arm on top of itself. */
+  function nextTargetAfter(fromServerMs, need) {
+    var floorMs = fromServerMs + need;
+    var t = Math.floor(floorMs / 60000) * 60000 + targetStartMinuteMs;
+    if (t <= floorMs) t += 60000;
+    return t;
   }
 
-  /* Drops the armed beep. A beep still comfortably in the future is silenced -
-     it belongs to a moment we no longer believe in. One already firing (or
-     about to) is left alone: cancelling it would turn a correct signal into a
-     missed one, and it is too late to matter. */
+  function arm(target, actPerf) {
+    armed = { targetServerMs: target, actPerf: actPerf, nodes: [] };
+    registerActBeat(target, actPerf);
+    scheduleArmedSounds();
+  }
+
+  /* Hands the whole sequence - every countdown tick plus the act beat - to the
+     Web Audio clock in one go, so the rhythm is sample-accurate even if the tab
+     is throttled mid-count. Ticks already in the past are skipped, which is what
+     makes this safe to call again after a re-aim. */
+  function scheduleArmedSounds() {
+    if (!armed || !audioEnabled || !audioReady()) return;
+    var nodes = [];
+    for (var i = countdownBeats; i >= 1; i--) {
+      var tick = buildTick(contextTimeForPerf(armed.actPerf - i * COUNTDOWN_GAP_MS), i);
+      if (tick) nodes = nodes.concat(tick);
+    }
+    var beat = buildBeep(contextTimeForPerf(armed.actPerf));
+    if (beat) nodes = nodes.concat(beat);
+    armed.nodes = nodes;
+    if (nodes.length) soundScheduledFor = armed.targetServerMs;
+  }
+
+  /* Drops the armed sequence. Anything still comfortably in the future is
+     silenced - it belongs to a moment we no longer believe in. A beat already
+     firing (or about to) is left alone: cancelling it would turn a correct
+     signal into a missed one, and it is too late to matter. */
   function disarm() {
     if (!armed) return;
-    if (performance.now() < armed.firePerf - FREEZE_MS) {
+    if (performance.now() < armed.actPerf - FREEZE_MS) {
       killBeep(armed.nodes);
       if (soundScheduledFor === armed.targetServerMs) soundScheduledFor = null;
     }
@@ -1223,35 +1588,147 @@
   }
 
   function updateSchedule(perfNow) {
-    // Until we have actually heard from UzEx the clock is just this PC's clock,
-    // which may be seconds out. Scheduling a signal off it would fire the alert
-    // at the wrong moment - and a queued beep survives the correction.
+    // Until we have actually heard from the time source the clock is just this
+    // PC's clock, which may be seconds out. Scheduling a signal off it would
+    // fire the cue at the wrong moment - and a queued beep survives correction.
     if (!locked) { disarm(); return; }
 
-    var target = nextTargetServerMs(serverNowAt(perfNow));
-    var firePerf = perfForServerMs(target, perfNow);
+    var total = totalLeadMs();
 
-    // Either the armed window has arrived (leave its sound alone) or the clock
-    // moved and that window no longer exists (disarm silences it).
-    if (armed && armed.targetServerMs !== target) disarm();
-
-    if (firePerf - perfNow > LOOKAHEAD_MS) return;
-
-    if (!armed) { arm(target, firePerf); return; }
-
-    // Re-aim if a fresh sync moved the estimate, but never within FREEZE_MS.
-    if (armed.firePerf - perfNow > FREEZE_MS && Math.abs(firePerf - armed.firePerf) > REARM_TOL_MS) {
-      killBeep(armed.nodes);
-      if (soundScheduledFor === armed.targetServerMs) soundScheduledFor = null;
-      arm(target, firePerf);
-    } else if (!armed.nodes && armed.firePerf - perfNow > FREEZE_MS) {
-      // Audio got unlocked after we armed - attach the sound now.
-      if (audioEnabled && audioReady()) {
-        armed.nodes = buildBeep(contextTimeForPerf(armed.firePerf));
-        if (armed.nodes) soundScheduledFor = armed.targetServerMs;
+    // An armed window keeps ownership until its act beat is behind us.
+    // Recomputing the target mid-count would roll to the next minute and cut
+    // the countdown off half way through.
+    if (armed) {
+      if (perfNow < armed.actPerf + 250) {
+        var reAct = perfForServerMs(armed.targetServerMs - total, perfNow);
+        var moved = Math.abs(reAct - armed.actPerf) > REARM_TOL_MS;
+        if (reAct - perfNow > FREEZE_MS && moved) {
+          // Re-aim: a fresh sync (or a lead edit) moved the moment.
+          var t = armed.targetServerMs;
+          killBeep(armed.nodes);
+          if (soundScheduledFor === t) soundScheduledFor = null;
+          armed = null;
+          arm(t, reAct);
+        } else if (!armed.nodes.length && reAct - perfNow > FREEZE_MS) {
+          // Audio got unlocked after we armed - attach the sequence now.
+          scheduleArmedSounds();
+        }
+        return;
       }
+      disarm(); // act beat is behind us; this window is finished
+    }
+
+    var need = total + countdownSpanMs();
+    var target = nextTargetAfter(serverNowAt(perfNow), need);
+    var actPerf = perfForServerMs(target - total, perfNow);
+
+    // Arm once the first audible or visible event enters the lookahead.
+    var cueSpan = Math.max(countdownSpanMs(), VISUAL_SPAN_MS);
+    if (actPerf - cueSpan - perfNow > LOOKAHEAD_MS) return;
+    arm(target, actPerf);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Reaction calibration
+   *
+   * A human told to press ON a sound is reacting, and reaction costs ~250 ms
+   * with ~100 ms of scatter. A human counted in with 3-2-1 is anticipating,
+   * which is a different motor task: the scatter drops to a few tens of ms.
+   * What is left is a personal, stable bias - so we measure it here and feed
+   * it back into the lead instead of asking anyone to guess.
+   * ------------------------------------------------------------------ */
+  var recentActs = [];      // act beats still close enough to be practised against
+  var practiceErrors = [];  // signed ms: + is late, - is early
+  var practiceMean = null;
+
+  function registerActBeat(target, perf) {
+    for (var i = 0; i < recentActs.length; i++) {
+      if (recentActs[i].target === target) { recentActs[i].perf = perf; return; }
+    }
+    recentActs.push({ target: target, perf: perf });
+    var cutoff = performance.now() - 120000;
+    recentActs = recentActs.filter(function (a) { return a.perf > cutoff; });
+  }
+
+  function registerPractice(pressPerf) {
+    var best = null, bestAbs = Infinity;
+    recentActs.forEach(function (a) {
+      var d = Math.abs(pressPerf - a.perf);
+      if (d < bestAbs) { bestAbs = d; best = a; }
+    });
+
+    if (!best || bestAbs > PRACTICE_WINDOW_MS) {
+      practiceHint.innerHTML = "Zarbadan juda uzoq bosildi - sanoq paytida urinib ko'ring.";
+      return;
+    }
+
+    practiceErrors.push(pressPerf - best.perf);
+    if (practiceErrors.length > MAX_PRACTICE) {
+      practiceErrors = practiceErrors.slice(-MAX_PRACTICE);
+    }
+    renderPracticeStats(pressPerf - best.perf);
+  }
+
+  function renderPracticeStats(lastErr) {
+    var n = practiceErrors.length;
+    practiceCountEl.textContent = String(n);
+
+    if (!n) {
+      practiceMean = null;
+      practiceMeanEl.textContent = "-- ms";
+      practiceSdEl.textContent = "-- ms";
+      return;
+    }
+
+    var sum = 0;
+    practiceErrors.forEach(function (e) { sum += e; });
+    var mean = sum / n;
+
+    var varSum = 0;
+    practiceErrors.forEach(function (e) { varSum += (e - mean) * (e - mean); });
+    var sd = n > 1 ? Math.sqrt(varSum / (n - 1)) : 0;
+
+    practiceMean = mean;
+    practiceMeanEl.textContent = (mean >= 0 ? "+" : "") + mean.toFixed(0) + " ms";
+    practiceSdEl.textContent = "± " + sd.toFixed(0) + " ms";
+
+    if (lastErr != null) {
+      practiceHint.innerHTML = "Oxirgi urinish: <b>" + (lastErr >= 0 ? "+" : "") +
+        lastErr.toFixed(0) + " ms</b> " + (lastErr >= 0 ? "(kech)" : "(erta)") +
+        " · o'rtacha " + (mean >= 0 ? "+" : "") + mean.toFixed(0) +
+        " ms · tarqoqlik ± " + sd.toFixed(0) + " ms";
     }
   }
+
+  window.addEventListener("keydown", function (e) {
+    if (e.code !== "Space" && e.key !== " ") return;
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+    e.preventDefault();
+    ensureAudioContext();
+    registerPractice(performance.now());
+  });
+
+  btnPracticeTap.addEventListener("click", function () {
+    ensureAudioContext();
+    registerPractice(performance.now());
+  });
+
+  btnPracticeReset.addEventListener("click", function () {
+    practiceErrors = [];
+    renderPracticeStats(null);
+    practiceHint.innerHTML = "Oxirgi zarbaga (<b>HOZIR</b>) mos ravishda <b>PROBEL</b> bosing. " +
+      "3-2-1 sanoqni oldindan his qilib bosing - eshitib reaksiya qilmang.";
+  });
+
+  btnApplyMeasured.addEventListener("click", function () {
+    if (practiceMean === null) {
+      practiceHint.innerHTML = "Avval bir necha marta mashq qiling.";
+      return;
+    }
+    inputReactionLead.value = Math.round(practiceMean);
+    updateConfigValues();
+  });
 
   /* setInterval keeps the scheduler alive when rAF is throttled (hidden tab):
      timers are clamped to ~1s there, which still beats the 3s lookahead. */
@@ -1394,25 +1871,27 @@
     }
     visualOn = isHit;
 
-    // Announce the window once, and fall back to an immediate beep if the
-    // pre-scheduled one never got armed (audio locked, or the tab was frozen).
+    // Announce the deadline once it passes. There is deliberately no fallback
+    // beep here any more: with a lead configured the cue belongs at
+    // `deadline - lead`, so a catch-up beep fired at the deadline itself would
+    // be telling the operator to act at exactly the moment that is already too
+    // late - the precise failure this build exists to remove. If the sequence
+    // never got armed we say so instead of sounding a misleading one.
     if (inWindow) {
       var windowStart = Math.floor(sNow / 60000) * 60000 + targetStartMinuteMs;
       if (minuteMs < targetStartMinuteMs) windowStart -= 60000; // wrapped tail
       if (firedWindow !== windowStart) {
         var preScheduled = (soundScheduledFor === windowStart);
         lastHitErrorMs = sNow - windowStart;
-        // Only beep here if the pre-scheduled one never happened AND we are
-        // genuinely at the start of the window (not joining it late).
-        if (!preScheduled && audioEnabled && audioReady() && lastHitErrorMs < 250) {
-          buildBeep(audioCtx.currentTime + 0.005);
-        }
-        lastHitText.textContent = "Oxirgi signal: " + fmtClock(windowStart) +
-          " · " + (preScheduled ? "oldindan rejalashtirilgan (audio soati)" : "zaxira (rAF)") +
-          " · vizual kechikish " + lastHitErrorMs.toFixed(0) + " ms";
+        lastHitText.textContent = "Target: " + fmtClock(windowStart) +
+          " · signal " + Math.round(totalLeadMs()) + " ms oldin" +
+          " · " + (preScheduled ? "audio soatida rejalashtirilgan"
+                                : "⚠️ ovoz rejalashtirilmadi (audio bloklangan?)");
         firedWindow = windowStart;
       }
     }
+
+    renderCountdown(perfNow);
 
     // --- needle + active digit (sub-second millisecond rotation) ---
     needle.setAttribute("transform", "rotate(" + ((subMs / 1000) * 360) + " 200 200)");
@@ -1443,17 +1922,55 @@
     pingValueEl.textContent = lastRtt === null ? "-- ms" : Math.round(lastRtt) + " ms";
     accValueEl.textContent = bestUncert === null ? "± -- ms" : "± " + bestUncert.toFixed(0) + " ms";
 
-    // --- countdown ---
+    // --- next deadline ---
     if (!locked) {
-      nextHitText.textContent = "UzEx bilan sinxron kutilmoqda - signal o'chirilgan";
+      nextHitText.textContent = "Server bilan sinxron kutilmoqda - signal o'chirilgan";
     } else {
       var toGo = nextTargetServerMs(sNow) - sNow;
-      nextHitText.textContent = "Keyingi signal (" + (targetStartMinuteMs / 1000).toFixed(3) + "s) gacha: " +
-        (toGo / 1000).toFixed(1) + " sek" +
-        (armed ? " · ovoz rejalashtirildi" : "");
+      nextHitText.textContent = "Keyingi target (" + (targetStartMinuteMs / 1000).toFixed(3) + "s) gacha: " +
+        (toGo / 1000).toFixed(1) + " sek · bosish signali " +
+        Math.round(totalLeadMs()) + " ms oldin" +
+        (armed ? " · rejalashtirildi" : "");
     }
 
     requestAnimationFrame(renderLoop);
+  }
+
+  /* The anticipation ramp. A bar that fills at a constant rate is far easier to
+     predict than a clock face: the eye extrapolates a straight line for free,
+     which is exactly the skill the countdown is training. */
+  function renderCountdown(perfNow) {
+    if (!locked || !armed) {
+      countdownWrap.classList.remove("armed", "act");
+      countdownFill.style.right = "100%";
+      countdownLabel.textContent = locked ? "kutilmoqda..." : "sinxron yo'q";
+      return;
+    }
+
+    var span = Math.max(countdownSpanMs(), VISUAL_SPAN_MS);
+    var toAct = armed.actPerf - perfNow;
+
+    if (toAct > span) {
+      countdownWrap.classList.remove("armed", "act");
+      countdownFill.style.right = "100%";
+      countdownLabel.textContent = (toAct / 1000).toFixed(1) + " s";
+      return;
+    }
+
+    countdownWrap.classList.add("armed");
+    var progress = Math.max(0, Math.min(1, 1 - toAct / span));
+    countdownFill.style.right = (100 - progress * 100).toFixed(2) + "%";
+
+    if (toAct > 0) {
+      countdownWrap.classList.remove("act");
+      countdownLabel.textContent = Math.ceil(toAct / 1000) + "  ·  " + (toAct / 1000).toFixed(2) + " s";
+    } else if (toAct > -700) {
+      countdownWrap.classList.add("act");
+      countdownLabel.textContent = "HOZIR BOSING";
+    } else {
+      countdownWrap.classList.remove("act");
+      countdownLabel.textContent = "o'tdi";
+    }
   }
 
   function fmtClock(serverMs) {
@@ -1467,7 +1984,9 @@
    * ------------------------------------------------------------------ */
   // Read the inputs rather than trusting the defaults: browsers restore field
   // values across a reload, so the markup and the config can disagree.
+  loadSettings();
   updateConfigValues();
+  renderPracticeStats(null);
   syncBurst();
   requestAnimationFrame(renderLoop);
 
